@@ -1566,6 +1566,9 @@ button.vault:disabled {
   }
 }
 @media (max-width: 600px) {
+  .seat .seat-diff.invisible {
+    display: none;
+  }
   :root {
     --card-w: 66px;
     --card-h: 98px;
