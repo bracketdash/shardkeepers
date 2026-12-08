@@ -1,9 +1,73 @@
-# Splendorbot
+# Shardkeepers
+
+Gather shards, recruit heroes and win over the realms. Shardkeepers is a card game of building up for 2 to 4 players. Play against the computer (Easy, Normal or Hard), against friends on the same screen, or watch computer players battle it out.
 
 Live: https://bracketdash.github.io/splendor/
 
-## Run locally
+**To play, open `index.html` in any modern browser.** You don't need a server, an install or an internet connection. Everything is plain HTML, CSS and JavaScript with no dependencies.
 
-1. Run `npm install`
-2. Run `npm run dev`
-3. Go here: http://localhost:3000/splendor/
+## The rules in one minute
+
+Win by being first to meet all three goals: **16 points**, **a recruit of every colour**, and **the Eon Shard** (it comes with your first level 3 recruit).
+
+On your turn, do one thing:
+
+- **Take 3 shards** of different colours, or **2 of one colour** if at least 4 are left.
+- **Reserve** a face-up recruit, or the top card of a deck unseen, and take a wild **Guild Seal**. You can hold 3.
+- **Recruit** a hero by paying their cost. Each recruit is a permanent discount of one shard of its colour.
+
+You can hold 10 shards at the end of your turn. **Realms** (3 points) join you when your recruits meet their needs. The **Vanguard Banner** (3 points) goes to the first player with 3 crests, and moves to anyone who gets more. When someone meets all three goals, the round is finished so everyone has had the same number of turns.
+
+The full rules, with every tie-break, are in [RULES.md](RULES.md) and in the game's **How to play** window.
+
+## Features
+
+- 2 to 4 players: any mix of humans and computers
+- Three computer levels: Hard plans a move ahead and watches what you could grab
+- A **Suggest a move** button (H) that shows what the Hard computer would do
+- Affordable recruits glow; any recruit tells you what you'd pay or what's missing
+- Undo and redo, and auto-save with Continue
+- Face-down reserves stay hidden from the other players
+- Game log, toasts for every computer move, end-of-game standings
+- Synthesised sound effects, keyboard controls, screen-reader labels, colour shapes on every shard, reduced-motion support
+- Responsive layout for desktop, tablet and phone
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| `1`–`5` | Pick shards from the vault (press twice for 2 of one colour) |
+| `Enter` | Take the picked shards, or recruit the selected hero |
+| `R` | Reserve the selected hero or deck |
+| `Esc` | Clear your selection |
+| `H` | Suggest a move |
+| `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
+| `L` | Game log |
+| `M` | Sound on or off |
+| `?` | How to play |
+
+Double-click a glowing recruit to recruit it straight away.
+
+## Project layout
+
+```
+index.html          the game (open this)
+css/styles.css      all styling
+js/data.js          shards, the 90 recruits and the realms
+js/engine.js        rules engine: pure logic, no DOM
+js/ai.js            computer players
+js/sound.js         synthesised sound effects
+js/ui.js            the interface
+RULES.md            the complete rules
+scripts/simulate.js computer-vs-computer games for balance checks
+test/               engine, computer player and interface tests
+```
+
+## Tests
+
+```
+npm install
+npm test
+```
+
+`npm install` fetches jsdom, which the interface tests use; the game itself needs nothing. To pit computer players against each other, run `node scripts/simulate.js 100 hard normal`.

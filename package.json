@@ -1,20 +1,18 @@
 {
-  "name": "next-app",
-  "version": "0.1.0",
+  "name": "shardkeepers",
+  "version": "2.0.0",
+  "description": "Gather shards, recruit heroes and win over realms: a card game of building up, for 2 to 4 players against the computer or friends on one device.",
+  "private": true,
   "scripts": {
-    "dev": "node src/trainer/prep && next dev",
-    "trainer": "node src/trainer/prep --modulize && node src/trainer/trainer",
-    "build": "node src/trainer/prep && next build",
-    "start": "node src/trainer/prep && next start",
-    "export": "node src/trainer/prep && next build && next export"
+    "test": "node --test \"test/*.test.js\"",
+    "test:rules": "node --test test/engine.test.js test/ai.test.js",
+    "simulate": "node scripts/simulate.js"
   },
-  "dependencies": {
-    "next": ">=12.1.0",
-    "react": "17.0.2",
-    "react-dom": "17.0.2"
+  "engines": {
+    "node": ">=20"
   },
   "devDependencies": {
-    "eslint": "7.30.0",
-    "eslint-config-next": "11.0.1"
-  }
+    "jsdom": "^22.1.0"
+  },
+  "license": "MIT"
 }

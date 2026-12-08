@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shardkeepers</title>
+    <meta name="description" content="Gather shards, recruit heroes and win over realms. A card game of building up, for 2 to 4 players against the computer or friends on one device." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <button class="brand" id="brand" title="Shardkeepers: back to the main menu">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span class="brand-name">Shard<em>keepers</em></span>
+      </button>
+      <div id="final-flag" class="final-flag hidden" role="status"></div>
+      <div class="topbar-actions">
+        <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+        <button id="btn-hint" class="icon-btn" title="Suggest a move (H)" aria-label="Suggest a move">💡</button>
+        <button id="btn-speed" class="icon-btn" title="Computer speed" aria-label="Computer speed">⏵</button>
+        <button id="btn-sound" class="icon-btn" title="Sound on/off (M)" aria-label="Toggle sound">🔊</button>
+        <button id="btn-log" class="icon-btn" title="Game log (L)" aria-label="Game log">📜</button>
+        <button id="btn-rules" class="icon-btn" title="How to play (?)" aria-label="How to play">?</button>
+        <button id="btn-menu" class="icon-btn" title="Main menu" aria-label="Main menu">☰</button>
+      </div>
+    </header>
+
+    <main id="app">
+      <!-- Main menu and game setup -->
+      <section id="screen-setup" class="screen">
+        <div class="setup-hero">
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-card h1"><span>≈</span></div>
+            <div class="hero-card h2"><span>✶</span></div>
+            <div class="hero-card h3"><span>▲</span></div>
+            <div class="hero-gem g1"></div>
+            <div class="hero-gem g2"></div>
+            <div class="hero-gem g3"></div>
+          </div>
+          <h1>Shard<span>keepers</span></h1>
+          <p class="tagline">Gather shards. Recruit heroes. Win over the realms.</p>
+        </div>
+
+        <div class="setup-panel">
+          <div id="continue-box" class="continue-box hidden">
+            <div>
+              <strong>Game in progress</strong>
+              <span id="continue-desc" class="muted"></span>
+            </div>
+            <button id="btn-continue" class="btn primary">Continue</button>
+          </div>
+
+          <div class="setup-row">
+            <span class="setup-label">Players</span>
+            <div class="seg" id="player-count" role="radiogroup" aria-label="Number of players">
+              <button data-n="2" class="on" role="radio" aria-checked="true">2</button>
+              <button data-n="3" role="radio" aria-checked="false">3</button>
+              <button data-n="4" role="radio" aria-checked="false">4</button>
+            </div>
+          </div>
+          <div id="seats" class="seats"></div>
+          <div class="setup-row">
+            <span class="setup-label">First turn</span>
+            <div class="seg" id="first-player" role="radiogroup" aria-label="Who goes first">
+              <button data-first="random" class="on" role="radio" aria-checked="true">Random</button>
+              <button data-first="0" role="radio" aria-checked="false">Player 1</button>
+            </div>
+          </div>
+          <div class="setup-actions">
+            <button id="btn-start" class="btn primary big">Start the Game</button>
+            <button id="btn-how" class="btn ghost">How to play</button>
+          </div>
+          <p id="record" class="record muted"></p>
+        </div>
+      </section>
+
+      <!-- The game -->
+      <section id="screen-game" class="screen hidden">
+        <div class="table">
+          <div class="market" aria-label="Recruits for hire">
+            <div id="honors" class="honors"></div>
+            <div id="rows" class="rows"></div>
+          </div>
+
+          <div id="me" class="me" aria-label="Your play area"></div>
+
+          <aside class="side">
+            <div id="opponents" class="opponents" aria-label="Other players"></div>
+            <div class="bank-wrap">
+              <div class="panel-title">The Vault <span class="muted" id="bank-note"></span></div>
+              <div id="bank" class="bank" role="group" aria-label="Shards in the vault"></div>
+            </div>
+            <div id="action" class="action" aria-live="polite"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <aside id="log" class="log" aria-label="Game log">
+      <div class="log-head">
+        <strong>Game log</strong>
+        <button id="btn-log-close" class="icon-btn" aria-label="Close the log">✕</button>
+      </div>
+      <ol id="log-list" class="log-list"></ol>
+    </aside>
+
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div id="modal-card" class="modal-card"></div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div id="sr" class="sr-only" aria-live="assertive"></div>
+
+    <script src="js/data.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/ui.js"></script>
+  </body>
+</html>
