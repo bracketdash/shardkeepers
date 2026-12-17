@@ -14,7 +14,7 @@ const totalsOf = (n) => ({ tide: 0, ember: 0, shadow: 0, heart: 0, light: 0 });
 
 // ---------------------------------------------------------------- data ---
 
-test("data: 90 recruits, 40/30/20 by level, 18 of each colour, unique names", () => {
+test("data: 90 recruits, 40/30/20 by level, 18 of each color, unique names", () => {
   assert.equal(D.CARDS.length, 90);
   assert.deepEqual([1, 2, 3].map((lv) => D.CARDS.filter((c) => c.level === lv).length), [40, 30, 20]);
   D.COLORS.forEach((c) => assert.equal(D.CARDS.filter((x) => x.color === c).length, 18));
@@ -34,7 +34,7 @@ test("data: every level costs more and scores more on average", () => {
   const cost = (c) => Object.values(c.cost).reduce((a, b) => a + b, 0);
   assert.ok(avg(1, cost) < avg(2, cost) && avg(2, cost) < avg(3, cost));
   assert.ok(avg(1, (c) => c.points) < avg(2, (c) => c.points) && avg(2, (c) => c.points) < avg(3, (c) => c.points));
-  // The patterns are rotated, so every colour gets exactly the same deal.
+  // The patterns are rotated, so every color gets exactly the same deal.
   D.COLORS.forEach((col) => {
     const pts = D.CARDS.filter((c) => c.color === col).reduce((a, c) => a + c.points, 0);
     const crests = D.CARDS.filter((c) => c.color === col).reduce((a, c) => a + c.crests, 0);
@@ -43,7 +43,7 @@ test("data: every level costs more and scores more on average", () => {
   });
 });
 
-test("data: 4 double-sided realms, each colour needed equally often", () => {
+test("data: 4 double-sided realms, each color needed equally often", () => {
   assert.equal(D.REALMS.length, 4);
   const uses = Object.fromEntries(D.COLORS.map((c) => [c, 0]));
   D.REALMS.forEach((tile) => {
@@ -126,7 +126,7 @@ test("take: no seals or Eon Shards, no repeats in a triple, no more than 3", () 
   assert.throws(() => E.dispatch(s, { type: "take", colors: [] }), /Choose/);
 });
 
-test("take fewer than 3 only when fewer than 3 colours are left", () => {
+test("take fewer than 3 only when fewer than 3 colors are left", () => {
   const s = game();
   assert.throws(() => E.dispatch(s, { type: "take", colors: ["tide", "ember"] }), /3 different/);
   assert.throws(() => E.dispatch(s, { type: "take", colors: ["tide"] }), /3 different/);
@@ -234,7 +234,7 @@ test("recruit: bonuses first, then your shards, then Guild Seals for the rest", 
   const cost = E.card(id).cost;
   place(s, 1, 0, id);
   const [a, b] = Object.keys(cost);
-  // One bonus of the first colour, half the rest in shards, a seal for the gap.
+  // One bonus of the first color, half the rest in shards, a seal for the gap.
   recruits(s, 0, [cards({ color: a, level: 1 }).find((x) => x !== id && !s.display[0].includes(x))]);
   const needA = cost[a] - 1;
   give(s, 0, { [a]: needA, seal: 1 });
@@ -451,7 +451,7 @@ function nearlyWon(s, p, { points = 16, skip } = {}) {
     s.bank.eon--;
     pl.eon = true;
   }
-  // Points from level 2/3 recruits of one colour until the total is reached.
+  // Points from level 2/3 recruits of one color until the total is reached.
   const pool = D.CARDS.filter((c) => c.points > 0 && allIn(s, c.id)).sort((a, b) => b.points - a.points);
   let i = 0;
   while (E.points(s, p) < points) {
@@ -479,7 +479,7 @@ test("end: meeting all three goals starts the final round; everyone gets the sam
   assert.throws(() => E.dispatch(s, { type: "take", colors: ["tide", "ember", "shadow"] }), /over/);
 });
 
-test("end: points alone don't end it; colours and the Eon Shard are needed too", () => {
+test("end: points alone don't end it; colors and the Eon Shard are needed too", () => {
   for (const skip of ["colors", "eon"]) {
     let s = game();
     nearlyWon(s, 0, { points: 20, skip });

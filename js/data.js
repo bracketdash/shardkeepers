@@ -2,7 +2,7 @@
  * Shardkeepers — game data: shards, recruits and realms.
  *
  * Every recruit's cost follows one of a few patterns per level, rotated
- * through the five shard colours, so the deck is balanced by construction.
+ * through the five shard colors, so the deck is balanced by construction.
  * Works both as a browser script (window.SK.data) and a Node module.
  */
 (function (root, factory) {
@@ -15,7 +15,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  /** The five shard colours you collect and spend, in display order. */
+  /** The five shard colors you collect and spend, in display order. */
   const COLORS = ["tide", "ember", "shadow", "heart", "light"];
 
   const SHARDS = {
@@ -28,7 +28,7 @@
     eon: { name: "Eon Shard", glyph: "⧗", hue: 140 },
   };
 
-  /** Five factions, one per colour: the people you recruit. */
+  /** Five factions, one per color: the people you recruit. */
   const FACTIONS = {
     tide: "the Tidewatch",
     ember: "the Forgeborn",
@@ -65,8 +65,8 @@
     ],
   };
 
-  // Cost patterns. Keys are offsets into COLORS from the card's own colour
-  // (0 = own colour, 1..4 = the others in rotation). `crests` are Vanguard crests.
+  // Cost patterns. Keys are offsets into COLORS from the card's own color
+  // (0 = own color, 1..4 = the others in rotation). `crests` are Vanguard crests.
   const PATTERNS = [
     [
       { cost: { 1: 1, 2: 1, 3: 1, 4: 1 }, points: 0, crests: 1 },

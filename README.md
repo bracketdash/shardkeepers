@@ -8,13 +8,13 @@ Live: https://bracketdash.github.io/shardkeepers/
 
 ## The rules in one minute
 
-Win by being first to meet all three goals: **16 points**, **a recruit of every colour**, and **the Eon Shard** (it comes with your first level 3 recruit).
+Win by being first to meet all three goals: **16 points**, **a recruit of every color**, and **the Eon Shard** (it comes with your first level 3 recruit).
 
 On your turn, do one thing:
 
-- **Take 3 shards** of different colours, or **2 of one colour** if at least 4 are left.
+- **Take 3 shards** of different colors, or **2 of one color** if at least 4 are left.
 - **Reserve** a face-up recruit, or the top card of a deck unseen, and take a wild **Guild Seal**. You can hold 3.
-- **Recruit** a hero by paying their cost. Each recruit is a permanent discount of one shard of its colour.
+- **Recruit** a hero by paying their cost. Each recruit is a permanent discount of one shard of its color.
 
 You can hold 10 shards at the end of your turn. **Realms** (3 points) join you when your recruits meet their needs. The **Vanguard Banner** (3 points) goes to the first player with 3 crests, and moves to anyone who gets more. When someone meets all three goals, the round is finished so everyone has had the same number of turns.
 
@@ -29,14 +29,14 @@ The full rules, with every tie-break, are in [RULES.md](RULES.md) and in the gam
 - Undo and redo, and auto-save with Continue
 - Face-down reserves stay hidden from the other players
 - Game log, toasts for every computer move, end-of-game standings
-- Synthesised sound effects, keyboard controls, screen-reader labels, colour shapes on every shard, reduced-motion support
+- Synthesized sound effects, keyboard controls, screen-reader labels, color shapes on every shard, reduced-motion support
 - Responsive layout for desktop, tablet and phone
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| `1`–`5` | Pick shards from the vault (press twice for 2 of one colour) |
+| `1`–`5` | Pick shards from the vault (press twice for 2 of one color) |
 | `Enter` | Take the picked shards, or recruit the selected hero |
 | `R` | Reserve the selected hero or deck |
 | `Esc` | Clear your selection |
@@ -56,7 +56,7 @@ css/styles.css      all styling
 js/data.js          shards, the 90 recruits and the realms
 js/engine.js        rules engine: pure logic, no DOM
 js/ai.js            computer players
-js/sound.js         synthesised sound effects
+js/sound.js         synthesized sound effects
 js/ui.js            the interface
 RULES.md            the complete rules
 scripts/simulate.js computer-vs-computer games for balance checks

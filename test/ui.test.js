@@ -139,7 +139,7 @@ test("picking shards: 3 different, 2 of a kind, limits and keys", () => {
   assert.match($("#action").textContent, /Take 2 shards/);
   vault("ember").click(); // splits into two different
   assert.deepEqual([...app.ui.sel], ["tide", "ember"]);
-  assert.match($("#action").textContent, /3 different/, "2 different isn't allowed while 3 colours are left");
+  assert.match($("#action").textContent, /3 different/, "2 different isn't allowed while 3 colors are left");
   assert.ok($('#action [data-act="take"]').disabled);
   vault("light").click();
   vault("heart").click(); // a fourth is refused

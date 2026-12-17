@@ -27,7 +27,7 @@
     const c = E.card(id);
     const p = s.players[pi];
     let v = c.points * 10 + 3; // every recruit is a permanent discount
-    if (!b[c.color]) v += 9; // a colour you still need to win
+    if (!b[c.color]) v += 9; // a color you still need to win
     if (c.level === 3 && !p.eon) v += 14; // brings the Eon Shard
     if (c.crests) v += c.crests * (s.banner === pi ? 1 : 3);
     // Progress toward an open realm you're already close to.
@@ -101,7 +101,7 @@
     const p = s.players[s.current];
     const b = E.bonuses(p);
     const need = Object.fromEntries(COLORS.map((c) => [c, 0]));
-    // Weight colours by how much the best few targets still need them.
+    // Weight colors by how much the best few targets still need them.
     const targets = [];
     s.display.forEach((row) => row.forEach((id) => id != null && targets.push(id)));
     p.reserved.forEach((r) => targets.push(r.id));

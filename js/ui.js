@@ -50,7 +50,7 @@
   let history = [];
   let redoStack = [];
   const ui = {
-    sel: [], // shard colours picked from the vault
+    sel: [], // shard colors picked from the vault
     card: null, // { level, index } | { reserve } | { deck }
     putBack: null, // shards chosen to put back when over 10
     hint: null,
@@ -382,7 +382,7 @@
     const sel = ui.sel;
     const has = sel.includes(color);
     if (sel.length === 2 && sel[0] === sel[1]) {
-      // Two of a kind picked: the same colour clears it, another splits it into two different.
+      // Two of a kind picked: the same color clears it, another splits it into two different.
       ui.sel = color === sel[0] ? [] : [sel[0], color];
     } else if (has) {
       if (sel.length === 1 && state.bank[color] >= E.DOUBLE_MIN) ui.sel = [color, color];
@@ -484,7 +484,7 @@
     const ok = (x) => (x ? " met" : "");
     const colorDots = COLORS.map((c) => `<i class="dot s-${c}${b[c] ? " on" : ""}" title="${SHARDS[c].name}: ${b[c] ? "yes" : "not yet"}"></i>`).join("");
     if (compact)
-      return `<div class="goals compact" aria-label="Goals: ${g.points} of ${E.WIN_POINTS} points, ${g.colors} of 5 colours, Eon Shard ${g.eon ? "yes" : "no"}">
+      return `<div class="goals compact" aria-label="Goals: ${g.points} of ${E.WIN_POINTS} points, ${g.colors} of 5 colors, Eon Shard ${g.eon ? "yes" : "no"}">
         <span class="goal${ok(g.points >= E.WIN_POINTS)}">${g.points}<small>/${E.WIN_POINTS}</small></span>
         <span class="goal dots${ok(g.colors === 5)}">${colorDots}</span>
         <span class="goal eon${ok(g.eon)}" title="Eon Shard: ${g.eon ? "yes" : "not yet"}">⧗</span>
@@ -492,13 +492,13 @@
     const pct = Math.min(100, (g.points / E.WIN_POINTS) * 100);
     return `<div class="goals" aria-label="Goals to win">
       <div class="goal-row${ok(g.points >= E.WIN_POINTS)}"><span class="goal-name">${E.WIN_POINTS} points</span><span class="bar"><span style="width:${pct}%"></span></span><b>${g.points}</b></div>
-      <div class="goal-row${ok(g.colors === 5)}"><span class="goal-name">Every colour</span><span class="dots">${colorDots}</span><b>${g.colors}/5</b></div>
+      <div class="goal-row${ok(g.colors === 5)}"><span class="goal-name">Every color</span><span class="dots">${colorDots}</span><b>${g.colors}/5</b></div>
       <div class="goal-row${ok(g.eon)}"><span class="goal-name">The Eon Shard</span><span class="eon-note muted">${g.eon ? "Yours" : "with a level 3 recruit"}</span><b>${g.eon ? "✓" : "⧗"}</b></div>
     </div>`;
   }
 
   function stockHtml(pi) {
-    // Per colour: recruits owned (permanent discount) + shards held.
+    // Per color: recruits owned (permanent discount) + shards held.
     const p = state.players[pi];
     const b = E.bonuses(p);
     const cols = COLORS.map(
@@ -507,7 +507,7 @@
         <span class="stock-tokens" aria-label="${p.tokens[c]} ${SHARDS[c].name} shards"><i aria-hidden="true">${SHARDS[c].glyph}</i>${p.tokens[c]}</span>
       </div>`,
     ).join("");
-    const extra = `<div class="stock s-seal" title="Guild Seals: wild, count as any colour">
+    const extra = `<div class="stock s-seal" title="Guild Seals: wild, count as any color">
         <span class="stock-bonus muted" aria-hidden="true">✪</span>
         <span class="stock-tokens" aria-label="${p.tokens.seal} Guild Seals"><i aria-hidden="true">✪</i>${p.tokens.seal}</span>
       </div>`;
@@ -639,7 +639,7 @@
     const acting = myTurn() && state.phase === "play";
     const counts = {};
     ui.sel.forEach((c) => (counts[c] = (counts[c] || 0) + 1));
-    const coloured = COLORS.map((c) => {
+    const colored = COLORS.map((c) => {
       const n = state.bank[c];
       const picked = counts[c] || 0;
       return `<button class="vault s-${c}${picked ? " picked" : ""}${n ? "" : " empty"}" data-color="${c}" ${acting ? "" : "disabled"}
@@ -649,11 +649,11 @@
         ${picked ? `<span class="picked-n" aria-hidden="true">+${picked}</span>` : ""}
       </button>`;
     }).join("");
-    const seal = `<div class="vault s-seal static" title="Guild Seals are wild: they pay for any colour. You get one when you reserve a recruit." aria-label="Guild Seals: ${state.bank.seal} left">
+    const seal = `<div class="vault s-seal static" title="Guild Seals are wild: they pay for any color. You get one when you reserve a recruit." aria-label="Guild Seals: ${state.bank.seal} left">
         <span class="gem" aria-hidden="true">✪</span><span class="vault-n">${state.bank.seal}</span></div>`;
     const eon = `<div class="vault s-eon static" title="Eon Shards: you get one with your first level 3 recruit. You need it to win." aria-label="Eon Shards: ${state.bank.eon} left">
         <span class="gem" aria-hidden="true">⧗</span><span class="vault-n">${state.bank.eon}</span></div>`;
-    $("#bank").innerHTML = coloured + seal + eon;
+    $("#bank").innerHTML = colored + seal + eon;
     $("#bank-note").textContent = acting ? "· pick shards" : "";
   }
 
@@ -723,7 +723,7 @@
       const miss = E.shortfall(p, id);
       const b = E.bonuses(p);
       const extras = [];
-      extras.push(`Recruiting gives you a permanent ${shardChip(card.color, null)} discount${b[card.color] ? "" : ", and a new colour toward your goal"}.`);
+      extras.push(`Recruiting gives you a permanent ${shardChip(card.color, null)} discount${b[card.color] ? "" : ", and a new color toward your goal"}.`);
       if (card.level === 3 && !p.eon) extras.push("Your first level 3 recruit also brings the Eon Shard ⧗.");
       if (card.crests) extras.push(`${plural(card.crests, "Vanguard crest")} ⚑ toward the banner.`);
       const payHtml = pay
@@ -754,7 +754,7 @@
     const affordable = moves.filter((m) => m.type === "recruit").length;
     box.innerHTML = `${intro}
       <ol class="how">
-        <li><b>Take shards</b> from the vault: 3 different colours, or 2 of one colour if 4 or more are left.</li>
+        <li><b>Take shards</b> from the vault: 3 different colors, or 2 of one color if 4 or more are left.</li>
         <li><b>Recruit</b> a hero by paying their cost. ${affordable ? `<span class="good">${plural(affordable, "recruit")} you can afford ${affordable === 1 ? "is" : "are"} glowing.</span>` : "Your recruits make later ones cheaper."}</li>
         <li><b>Reserve</b> a hero or a face-down card from a deck to recruit later, and take a wild Guild Seal.</li>
       </ol>
@@ -929,17 +929,17 @@
       <p class="lead">Recruit heroes from five factions, win over realms, and be the first to meet <b>all three goals</b>:</p>
       <ul class="goals-list">
         <li><b>${E.WIN_POINTS} points</b> from recruits, realms and the Vanguard Banner,</li>
-        <li><b>a recruit of every colour</b> (${COLORS.map((c) => shardChip(c, null)).join(" ")}),</li>
+        <li><b>a recruit of every color</b> (${COLORS.map((c) => shardChip(c, null)).join(" ")}),</li>
         <li><b>the Eon Shard</b> ⧗, which comes with your first level 3 recruit.</li>
       </ul>
       <h3>On your turn, do one thing</h3>
       <ul>
-        <li><b>Take 3 shards</b> of different colours from the vault. (If fewer than 3 colours are left, take what you can.)</li>
-        <li><b>Take 2 shards</b> of the same colour, if at least ${E.DOUBLE_MIN} of it are left.</li>
+        <li><b>Take 3 shards</b> of different colors from the vault. (If fewer than 3 colors are left, take what you can.)</li>
+        <li><b>Take 2 shards</b> of the same color, if at least ${E.DOUBLE_MIN} of it are left.</li>
         <li><b>Reserve</b> a face-up recruit, or the top card of a deck without looking, and take a wild <b>Guild Seal</b> ✪ if any are left. You can hold ${E.MAX_RESERVED} reserved recruits; only you can recruit them.</li>
-        <li><b>Recruit</b> a face-up or reserved hero by paying their cost. Every recruit you own is a permanent discount of one shard of its colour. Guild Seals pay for any colour.</li>
+        <li><b>Recruit</b> a face-up or reserved hero by paying their cost. Every recruit you own is a permanent discount of one shard of its color. Guild Seals pay for any color.</li>
       </ul>
-      <h3>Limits and honours</h3>
+      <h3>Limits and honors</h3>
       <ul>
         <li>You can hold <b>${E.TOKEN_LIMIT} shards</b> at the end of your turn, Guild Seals and the Eon Shard included. Put back the extras of your choice (never the Eon Shard).</li>
         <li><b>Realms</b> (${E.REALM_POINTS} points) join you at the end of your turn when your recruits (not shards) meet their needs. One per turn; if several qualify, you choose.</li>
@@ -994,7 +994,7 @@
         <p class="muted">${r.reason === "stuck" ? "Nobody could move any more, so the game ended on points." : `After ${plural(state.round, "round")}.`}${r.why ? ` They ${esc(r.why)}.` : ""}</p>
       </div>
       <table class="standings">
-        <thead><tr><th></th><th>Player</th><th>Points</th><th>Colours</th><th>Eon</th><th>Recruits</th><th>Realms</th><th>Banner</th></tr></thead>
+        <thead><tr><th></th><th>Player</th><th>Points</th><th>Colors</th><th>Eon</th><th>Recruits</th><th>Realms</th><th>Banner</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div class="modal-actions">

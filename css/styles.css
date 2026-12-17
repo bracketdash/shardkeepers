@@ -92,7 +92,7 @@ select {
   outline-offset: 2px;
 }
 
-/* Player colours */
+/* Player colors */
 .p0 { --pc: var(--p0); }
 .p1 { --pc: var(--p1); }
 .p2 { --pc: var(--p2); }
@@ -102,7 +102,7 @@ select {
   font-weight: 700;
 }
 
-/* Shard colours */
+/* Shard colors */
 .s-tide { --sc: var(--tide); }
 .s-ember { --sc: var(--ember); }
 .s-shadow { --sc: var(--shadow); }
@@ -675,7 +675,7 @@ body:not(.in-game) #btn-menu {
   font-size: 0.8rem;
 }
 
-/* Recruits + shards per colour */
+/* Recruits + shards per color */
 .stocks {
   display: flex;
   gap: 5px;
@@ -743,7 +743,7 @@ body:not(.in-game) #btn-menu {
   padding: 6px 12px;
 }
 
-/* Honours: banner + realms */
+/* Honors: banner + realms */
 .honors {
   display: grid;
   gap: 8px;

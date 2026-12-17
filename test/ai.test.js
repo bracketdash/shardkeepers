@@ -58,7 +58,7 @@ test("difficulty levels are in the right order", () => {
 test("the computer recruits the card that lets it meet all three goals", () => {
   const s = game({ kinds: ["cpu", "cpu"] });
   s.players[0].difficulty = "easy"; // even Easy takes a win
-  // Four colours, the Eon Shard and 13 points; one point-giving recruit in the fifth colour wins.
+  // Four colors, the Eon Shard and 13 points; one point-giving recruit in the fifth color wins.
   const pts = D.CARDS.filter((c) => c.color === "tide" && c.level === 3).map((c) => c.id);
   recruits(s, 0, pts.slice(0, 3)); // 3 + 4 + 4 = 11 points
   ["ember", "shadow", "heart"].forEach((c) => recruits(s, 0, [cards({ color: c, level: 1 }).find((id) => s.decks[0].includes(id))]));

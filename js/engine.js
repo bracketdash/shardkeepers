@@ -190,7 +190,7 @@
     for (const color of COLORS) missing += Math.max(0, (c.cost[color] || 0) - b[color] - p.tokens[color]);
     return Math.max(0, missing - p.tokens.seal);
   }
-  /** Per colour, the shards a player lacks for a card before Guild Seals are used. */
+  /** Per color, the shards a player lacks for a card before Guild Seals are used. */
   function missing(p, id) {
     const c = card(id);
     const b = bonuses(p);
