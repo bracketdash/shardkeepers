@@ -2,7 +2,7 @@
 
 Gather shards, recruit heroes and win over the realms. Shardkeepers is a card game of building up for 2 to 4 players. Play against the computer (Easy, Normal or Hard), against friends on the same screen, or watch computer players battle it out.
 
-Live: https://bracketdash.github.io/splendor/
+Live: https://bracketdash.github.io/shardkeepers/
 
 **To play, open `index.html` in any modern browser.** You don't need a server, an install or an internet connection. Everything is plain HTML, CSS and JavaScript with no dependencies.
 
