@@ -9,7 +9,7 @@ const { JSDOM } = require("jsdom");
 const { E, D, give, recruits, cards, place } = require("./helpers");
 
 const ROOT = path.join(__dirname, "..");
-const SCRIPTS = ["js/data.js", "js/engine.js", "js/ai.js", "js/sound.js", "js/ui.js"];
+const SCRIPTS = ["hg/hatch-games.js", "js/data.js", "js/engine.js", "js/ai.js", "js/sound.js", "js/ui.js"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function boot(storage) {
@@ -79,12 +79,17 @@ function humanStep(window) {
   return true;
 }
 
-test("menu → setup → a whole game through the DOM → results → play again", { timeout: 180000 }, async () => {
+test("title → setup → a whole game through the DOM → results → play again", { timeout: 180000 }, async () => {
   const window = boot();
   const $ = (q) => window.document.querySelector(q);
-  assert.ok(visible($("#screen-setup")), "starts on the menu");
-  assert.equal(window.document.querySelectorAll(".seat").length, 2);
+  assert.ok(visible($("#screen-title")), "starts on the title screen");
+  assert.ok(!visible($("#screen-setup")));
+  assert.ok($("#btn-continue").classList.contains("hidden"), "nothing to continue yet");
+  assert.ok($("#btn-new").classList.contains("hg-btn--primary"), "New game is the gold button");
   assert.match($("#record").textContent, /No games/);
+  $("#btn-new").click();
+  assert.ok(visible($("#screen-setup")), "New game opens the setup screen");
+  assert.equal(window.document.querySelectorAll(".seat").length, 2);
 
   // Three players: switch the third seat to the computer on Easy.
   $('#player-count [data-n="3"]').click();
@@ -113,7 +118,7 @@ test("menu → setup → a whole game through the DOM → results → play again
   }
   assert.equal(app.state.phase, "over", "the game finishes");
   assert.ok(await until(() => !$("#modal").classList.contains("hidden") && $("#victory-title")), "results appear");
-  assert.match($("#victory-title").textContent, /wins|share/);
+  assert.match($("#victory-title").textContent, /\bwins?\b|share/);
   assert.equal(window.document.querySelectorAll(".standings tbody tr").length, 3);
   const rec = JSON.parse(window.localStorage.getItem("sk_record"));
   assert.equal(rec.played, 1);
@@ -285,7 +290,9 @@ test("undo, redo and the saved game", async () => {
   // A new page with the same storage offers to continue.
   const saved = window.localStorage.getItem("sk_save");
   const w2 = boot({ sk_save: saved });
-  assert.ok(!w2.document.querySelector("#continue-box").classList.contains("hidden"));
+  assert.ok(!w2.document.querySelector("#btn-continue").classList.contains("hidden"));
+  assert.match(w2.document.querySelector("#continue-desc").textContent, /Round 1 · Me vs Friend/);
+  assert.ok(!w2.document.querySelector("#btn-new").classList.contains("hg-btn--primary"), "only Continue is gold");
   w2.document.querySelector("#btn-continue").click();
   assert.equal(w2.SK.app.state.players[0].tokens.tide, 1);
   assert.equal(w2.SK.app.state.current, 1);
@@ -315,9 +322,9 @@ test("help, log and hint", () => {
   key(window, "Escape");
   assert.ok($("#modal").classList.contains("hidden"));
   key(window, "l");
-  assert.ok($("#log").classList.contains("open"));
+  assert.ok($("#log").classList.contains("is-open"));
   key(window, "l");
-  assert.ok(!$("#log").classList.contains("open"));
+  assert.ok(!$("#log").classList.contains("is-open"));
   key(window, "h");
   assert.ok(app.ui.hint);
   assert.match($("#action").textContent, /Suggested move/);
@@ -332,4 +339,65 @@ test("the final round is announced in the top bar", () => {
   });
   assert.ok(!$("#final-flag").classList.contains("hidden"));
   assert.match($("#final-flag").textContent, /Final round: Bot/);
+});
+
+test("the design system's frame: top bar, menu, settings and keys", () => {
+  const window = boot();
+  const $ = (q) => window.document.querySelector(q);
+  const $$ = (q) => [...window.document.querySelectorAll(q)];
+  assert.equal(window.HG.version, "1.0.0", "hg/hatch-games.js is loaded");
+  assert.ok($("#hg-sprite"), "the icon sprite is in the page");
+  assert.ok($('#btn-menu svg use[href="#hg-i-menu"]'), "buttons get their icons");
+
+  // Title menu order: Continue, New game, How to play, Settings.
+  assert.deepEqual(
+    $$(".hg-menu > button").map((b) => b.id),
+    ["btn-continue", "btn-new", "btn-how", "btn-title-settings"],
+  );
+
+  loaded(window);
+  // Top bar: Menu and the name at left; game buttons, then Sound, Log, How to play, Settings at right.
+  assert.deepEqual(
+    $$(".hg-topbar-start > *").map((el) => el.id || el.className),
+    ["btn-menu", "hg-brand"],
+  );
+  assert.deepEqual(
+    $$(".hg-topbar-end > *").map((el) => el.id || el.className),
+    ["btn-undo", "btn-redo", "btn-hint", "hg-topbar-sep", "btn-sound", "btn-log", "btn-rules", "btn-settings"],
+  );
+  assert.match($("#topbar-status").textContent, /Round 1 · Me's turn/);
+
+  // Esc with nothing selected opens the Menu, in the shared order.
+  key(window, "Escape");
+  assert.ok(!$("#modal").classList.contains("hidden"));
+  assert.deepEqual(
+    $$("#modal .hg-menu-list > button").map((b) => b.textContent.trim().split(" (")[0]),
+    ["Resume", "How to play", "Game log", "Settings", "Restart game", "Main menu"],
+  );
+  $('#modal [data-act="settings"]').click();
+  assert.match($("#modal-card").textContent, /Computer speed/);
+  $('[data-set="speed"][data-val="1"]').click();
+  assert.equal(window.localStorage.getItem("sk_speed"), "1");
+  $('#modal [data-act="menu-back"]').click();
+  assert.match($("#modal-card").textContent, /Resume/, "Done goes back to the Menu it came from");
+  key(window, "Escape");
+  assert.ok($("#modal").classList.contains("hidden"));
+
+  // Sound: the top bar button and the switch in Settings stay in step.
+  $("#btn-sound").click();
+  assert.equal($("#btn-sound").getAttribute("aria-pressed"), "true", "the test starts muted, so a click turns it on");
+  assert.ok($('#btn-sound use[href="#hg-i-sound-on"]'));
+
+  // Restart asks first.
+  key(window, "Escape");
+  $('#modal [data-act="restart"]').click();
+  assert.match($("#modal-card").textContent, /Restart the game\?/);
+  $('#modal [data-act="confirm-ok"]').click();
+  assert.ok($("#modal").classList.contains("hidden"));
+
+  // Main menu from the Menu goes back to the title, with Continue offered.
+  key(window, "Escape");
+  $('#modal [data-act="menu"]').click();
+  assert.ok(visible($("#screen-title")));
+  assert.ok(!$("#btn-continue").classList.contains("hidden"));
 });

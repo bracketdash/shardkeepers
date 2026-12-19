@@ -1,18 +1,34 @@
-/* Shardkeepers — dark tabletop theme */
+/* Shardkeepers: the game's own look, on top of the Hatch Games design system
+   (hg/hatch-games.css, loaded first). The frame, buttons, menus, windows,
+   log, toasts and setup come from there; this file is the table: shards,
+   recruits, realms and the player areas. */
 :root {
-  --bg-0: #0c1020;
-  --bg-1: #141a31;
-  --bg-2: #1c2445;
-  --bg-3: #26305a;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-2: rgba(255, 255, 255, 0.16);
-  --text: #eef0fb;
-  --muted: #9aa1c4;
-  --gold: #f6c453;
-  --gold-2: #c8922a;
-  --good: #5fd38a;
-  --bad: #ff6b6b;
+  /* The design system's tokens under the names this file has always used. */
+  --bg-0: var(--hg-bg-0);
+  --bg-1: var(--hg-bg-1);
+  --bg-2: var(--hg-bg-2);
+  --bg-3: var(--hg-bg-3);
+  --line: var(--hg-line);
+  --line-2: var(--hg-line-2);
+  --text: var(--hg-text);
+  --muted: var(--hg-muted);
+  --gold: var(--hg-gold);
+  --gold-2: var(--hg-gold-lo);
+  --good: var(--hg-good);
+  --bad: var(--hg-bad);
+  --p0: var(--hg-p0);
+  --p1: var(--hg-p1);
+  --p2: var(--hg-p2);
+  --p3: var(--hg-p3);
+  --radius: var(--hg-r-lg);
+  --topbar-h: var(--hg-topbar-h);
+  --shadow-1: var(--hg-shadow);
 
+  /* The table's glow: cool blue and a little Eon green. */
+  --hg-glow-a: rgba(80, 90, 200, 0.22);
+  --hg-glow-b: rgba(79, 227, 160, 0.07);
+
+  /* The five shard colors, plus Guild Seals and the Eon Shard. */
   --tide: #3fa7ff;
   --ember: #ff8a3d;
   --shadow: #a77bff;
@@ -21,48 +37,8 @@
   --seal: #c9d3ec;
   --eon: #4fe3a0;
 
-  --p0: #5fb8ff;
-  --p1: #ff7f7f;
-  --p2: #6fe39a;
-  --p3: #d19bff;
-
-  --radius: 14px;
   --card-w: 112px;
   --card-h: 152px;
-  --topbar-h: 52px;
-  --log-w: 300px;
-  --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.45);
-  font-size: 15px;
-}
-
-* {
-  box-sizing: border-box;
-}
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-}
-body {
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: var(--text);
-  background:
-    radial-gradient(1100px 600px at 45% 40%, rgba(80, 90, 200, 0.22), transparent 70%),
-    radial-gradient(700px 400px at 95% 100%, rgba(79, 227, 160, 0.07), transparent 70%),
-    radial-gradient(700px 400px at 0% 100%, rgba(246, 196, 83, 0.07), transparent 70%),
-    linear-gradient(180deg, var(--bg-0), var(--bg-1));
-  background-attachment: fixed;
-  padding-top: var(--topbar-h);
-  transition: padding-right 0.25s ease;
-}
-body.log-open {
-  padding-right: var(--log-w);
-}
-button,
-input,
-select {
-  font: inherit;
-  color: inherit;
 }
 .hidden {
   display: none !important;
@@ -74,22 +50,10 @@ select {
   color: var(--muted);
 }
 .warn {
-  color: #ffb36b;
+  color: var(--hg-warn);
 }
 .good {
   color: var(--good);
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
 }
 
 /* Player colors */
@@ -117,200 +81,17 @@ select {
 .c-light { --sc: var(--light); --hue: 46; }
 
 /* ------------------------------------------------------------ buttons */
-.btn {
-  border: 1px solid var(--line-2);
-  background: var(--bg-2);
-  padding: 9px 16px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: transform 0.08s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
-}
-.btn:hover:not(:disabled) {
-  background: var(--bg-3);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.btn.primary {
-  background: linear-gradient(180deg, #ffd56e, var(--gold-2));
-  color: #2a1a00;
-  border-color: #ffd97a;
-  box-shadow: 0 4px 14px rgba(246, 196, 83, 0.3);
-}
-.btn.primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ffe08c, #d9a238);
-}
-.btn.secondary {
-  background: rgba(95, 184, 255, 0.12);
-  border-color: rgba(95, 184, 255, 0.4);
-}
-.btn.ghost {
-  background: transparent;
-}
-.btn.big {
-  padding: 13px 26px;
-  font-size: 1.1rem;
-}
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  font-size: 1.05rem;
-  display: inline-grid;
-  place-items: center;
-}
-.icon-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--line);
-}
-.icon-btn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.seg {
-  display: inline-flex;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 3px;
-  gap: 3px;
-  flex-wrap: wrap;
-}
-.seg button {
-  border: 0;
-  background: transparent;
-  padding: 7px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  color: var(--muted);
-  font-weight: 600;
-}
-.seg button.on {
-  background: var(--bg-3);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-}
-.seg.small button {
-  padding: 5px 10px;
-  font-size: 0.9rem;
-}
-kbd {
-  display: inline-block;
-  padding: 1px 6px;
-  border-radius: 5px;
-  border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 0.85em;
-  font-family: inherit;
-}
 
 /* ------------------------------------------------------------- topbar */
-.topbar {
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: var(--topbar-h);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px 0 14px;
-  background: rgba(12, 16, 32, 0.85);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-  z-index: 20;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 8px;
-}
-.brand-mark {
-  font-size: 1.25rem;
-  color: var(--eon);
-  text-shadow: 0 0 12px rgba(79, 227, 160, 0.6);
-}
-.brand-name {
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  font-size: 1.05rem;
-}
-.brand-name em {
-  font-style: normal;
-  color: var(--gold);
-}
-.final-flag {
-  margin: 0 auto;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(246, 196, 83, 0.14);
-  border: 1px solid rgba(246, 196, 83, 0.45);
-  color: var(--gold);
-  font-weight: 600;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  animation: glow 2s ease-in-out infinite;
-}
-.topbar-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 2px;
-}
-body:not(.in-game) #btn-undo,
-body:not(.in-game) #btn-redo,
-body:not(.in-game) #btn-hint,
-body:not(.in-game) #btn-log,
-body:not(.in-game) #btn-menu {
-  display: none;
-}
 
 /* -------------------------------------------------------------- setup */
-.screen {
-  padding: 18px;
-}
-#screen-setup {
-  max-width: 760px;
-  margin: 0 auto;
-  padding-top: 26px;
-}
-.setup-hero {
-  text-align: center;
-}
-.setup-hero h1 {
-  font-size: clamp(2.4rem, 6vw, 3.6rem);
-  margin: 6px 0 4px;
-  letter-spacing: 0.01em;
-  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
-}
-.setup-hero h1 span {
-  color: var(--gold);
-}
-.tagline {
-  color: var(--muted);
-  margin: 0 0 22px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-}
+/* The title screen's art (the design system places it at the right). */
 .hero-art {
   position: relative;
   height: 150px;
   width: 300px;
-  margin: 0 auto;
+  margin: 60px 90px;
+  transform: scale(1.7);
 }
 .hero-card {
   position: absolute;
@@ -361,91 +142,10 @@ body:not(.in-game) #btn-menu {
     margin-top: -6px;
   }
 }
-.setup-panel {
-  background: rgba(20, 26, 49, 0.85);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 20px;
-  box-shadow: var(--shadow-1);
-  display: grid;
-  gap: 16px;
-}
-.continue-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(246, 196, 83, 0.08);
-  border: 1px solid rgba(246, 196, 83, 0.35);
-}
-.setup-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.setup-label {
-  width: 90px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 700;
-}
-.seats {
-  display: grid;
-  gap: 8px;
-}
-.seat {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.18);
-  border: 1px solid var(--line);
-  flex-wrap: wrap;
-}
-.seat-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--pc);
-  box-shadow: 0 0 10px var(--pc);
-}
-.seat-name {
-  flex: 1;
-  min-width: 120px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 7px 10px;
-}
-.seat-diff {
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 6px 8px;
-}
-.setup-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.record {
-  text-align: center;
-  margin: 0;
-  font-size: 0.9rem;
-}
 
 /* --------------------------------------------------------------- game */
-#screen-game {
-  padding: 12px 14px 18px;
-}
 .table {
+  padding: 12px 14px 18px;
   display: grid;
   grid-template-columns: auto 320px;
   grid-template-areas: "market side" "me side";
@@ -1034,22 +734,9 @@ button.card:hover {
   border-radius: var(--radius);
   padding: 10px 12px;
 }
-.panel-title {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 800;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-.panel-title .muted {
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 600;
-}
 .bank {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
 }
 .vault {
@@ -1153,18 +840,14 @@ button.vault:disabled {
   gap: 8px;
   margin: 10px 0 4px;
 }
+.thinking.hg-spinner {
+  border-width: 2px;
+  height: 14px;
+  vertical-align: -2px;
+  width: 14px;
+}
 .hint-note {
   color: var(--gold);
-}
-.thinking {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--line-2);
-  border-top-color: var(--gold);
-  animation: spin 0.8s linear infinite;
-  vertical-align: -2px;
 }
 
 /* Your area */
@@ -1215,44 +898,6 @@ button.vault:disabled {
 }
 
 /* ----------------------------------------------------------------- log */
-.log {
-  position: fixed;
-  top: var(--topbar-h);
-  right: 0;
-  bottom: 0;
-  width: var(--log-w);
-  background: rgba(12, 16, 32, 0.97);
-  border-left: 1px solid var(--line);
-  transform: translateX(100%);
-  transition: transform 0.25s ease;
-  z-index: 15;
-  display: flex;
-  flex-direction: column;
-}
-.log.open {
-  transform: none;
-}
-.log-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-}
-.log-list {
-  list-style: none;
-  margin: 0;
-  padding: 8px 12px;
-  overflow-y: auto;
-  font-size: 0.85rem;
-  display: grid;
-  gap: 4px;
-  align-content: start;
-}
-.log-list li {
-  padding: 3px 0 3px 8px;
-  border-left: 3px solid var(--pc, var(--line));
-}
 .log-list .log-system,
 .log-list .log-final,
 .log-list .log-win {
@@ -1260,64 +905,19 @@ button.vault:disabled {
 }
 
 /* -------------------------------------------------------------- modals */
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 8, 18, 0.65);
-  backdrop-filter: blur(3px);
-  display: grid;
-  place-items: center;
-  z-index: 40;
-  padding: 16px;
-}
-.modal-card {
-  position: relative;
-  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
-  border: 1px solid var(--line-2);
-  border-radius: 18px;
-  padding: 20px 22px;
-  width: min(460px, 100%);
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  box-shadow: var(--shadow-1);
-  animation: pop 0.18s ease-out;
-}
-.modal-card.wide {
-  width: min(720px, 100%);
-}
-.modal-card h2 {
-  margin: 0 0 8px;
-}
-.modal-card h3 {
-  margin: 16px 0 6px;
-  font-size: 1rem;
+.modal-rules h3 {
   color: var(--gold);
 }
-.modal-card ul {
-  padding-left: 20px;
-  margin: 6px 0;
-  display: grid;
-  gap: 5px;
-}
-.modal-card .lead {
-  margin-top: 0;
-}
-.modal-x {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
-  flex-wrap: wrap;
+.goals-list .chip {
+  vertical-align: -3px;
 }
 .putback {
   display: grid;
   gap: 6px;
   margin: 10px 0;
+}
+.pb-row .hg-stepper {
+  margin-left: auto;
 }
 .pb-row {
   display: flex;
@@ -1334,121 +934,10 @@ button.vault:disabled {
 .pb-have {
   font-size: 0.85rem;
 }
-.stepper {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.stepper button {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid var(--line-2);
-  background: var(--bg-3);
-  cursor: pointer;
-  font-weight: 800;
-}
-.stepper button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.stepper .val {
-  min-width: 18px;
-  text-align: center;
-  font-weight: 800;
-}
 .realm-pick {
   display: grid;
   gap: 8px;
   margin-top: 12px;
-}
-.victory-head {
-  text-align: center;
-}
-.victory-head .crown {
-  font-size: 2.6rem;
-}
-.standings {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 12px;
-  font-size: 0.92rem;
-}
-.standings th,
-.standings td {
-  padding: 7px 6px;
-  text-align: center;
-  border-bottom: 1px solid var(--line);
-}
-.standings th {
-  color: var(--muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.standings td:nth-child(2) {
-  text-align: left;
-}
-.standings tr.winner {
-  background: rgba(246, 196, 83, 0.08);
-}
-.keys {
-  line-height: 2;
-}
-
-/* -------------------------------------------------------------- toasts */
-.toasts {
-  position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  display: grid;
-  gap: 6px;
-  z-index: 50;
-  pointer-events: none;
-  width: min(480px, calc(100% - 24px));
-}
-.toast {
-  background: rgba(20, 26, 49, 0.96);
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  padding: 9px 14px;
-  text-align: center;
-  box-shadow: var(--shadow-1);
-  animation: toast-in 0.2s ease-out;
-  transition: opacity 0.4s, transform 0.4s;
-}
-.toast.out {
-  opacity: 0;
-  transform: translateY(6px);
-}
-.toast.bad {
-  border-color: rgba(255, 107, 107, 0.6);
-}
-.toast.gold {
-  border-color: rgba(246, 196, 83, 0.6);
-  color: var(--gold);
-}
-.toast.turn {
-  border-color: var(--line-2);
-  font-weight: 700;
-}
-
-.confetti {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  overflow: hidden;
-}
-.confetti i {
-  position: absolute;
-  top: -12px;
-  width: 8px;
-  height: 14px;
-  border-radius: 2px;
-  animation: fall linear forwards;
 }
 
 /* ---------------------------------------------------------- animations */
@@ -1501,16 +990,52 @@ button.vault:disabled {
 }
 
 /* ---------------------------------------------------------- responsive */
-@media (max-width: 1180px) {
+/* Shardkeepers' own step: smaller cards below 1280px. The side column keeps room for the
+   vault and the opponents' rows (about 340px), and the cards give way instead. */
+@media (max-width: 1279px) {
+  :root {
+    --card-w: 90px;
+    --card-h: 126px;
+  }
+  .table {
+    grid-template-columns: auto 340px;
+  }
+}
+/* With the log open on a wide screen the table has 300px less room, so the cards step
+   down until the table fits beside the log. The side column keeps its full width, because
+   the vault and the opponents' rows need it. */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  body.hg-drawer-open {
+    --card-w: 80px;
+    --card-h: 112px;
+  }
+  body.hg-drawer-open .table {
+    gap: 10px 12px;
+    grid-template-columns: auto 346px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+/* Between 1100px and 1279px the table can't fit beside the log at a readable card size,
+   so there the log covers the table, as it does below 1100px. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  body.hg-drawer-open {
+    padding-right: 0;
+  }
+}
+/* Design system: below 1100px the side column goes, and the action panel
+   sticks to the bottom of the screen like an action bar. */
+@media (max-width: 1099px) {
+  /* One column again, so the cards get their room back. */
   :root {
     --card-w: 96px;
     --card-h: 134px;
   }
-  .table {
-    grid-template-columns: auto 290px;
+  /* The title art at a smaller scale, so it fits beside the menu without scrolling sideways. */
+  .hero-art {
+    transform: scale(1.3);
+    margin: 40px 50px;
   }
-}
-@media (max-width: 980px) {
   .table {
     display: flex;
     flex-direction: column;
@@ -1558,30 +1083,18 @@ button.vault:disabled {
   .honor {
     flex: 0 0 132px;
   }
-  body.log-open {
-    padding-right: 0;
-  }
-  .final-flag {
-    display: none;
-  }
 }
-@media (max-width: 600px) {
-  .seat .seat-diff.invisible {
-    display: none;
-  }
+/* Design system: a phone. */
+@media (max-width: 719px) {
   :root {
     --card-w: 66px;
     --card-h: 98px;
-    --topbar-h: 46px;
-    font-size: 14px;
   }
-  .brand-name {
-    display: none;
+  .hero-art {
+    transform: none;
+    margin: 0 auto;
   }
-  .icon-btn {
-    width: 32px;
-  }
-  #screen-game {
+  .table {
     padding: 8px;
   }
   .row,
@@ -1622,8 +1135,5 @@ button.vault:disabled {
   }
   .me .stocks .stock {
     min-width: 38px;
-  }
-  .log {
-    width: 100%;
   }
 }

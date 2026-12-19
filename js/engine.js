@@ -27,6 +27,13 @@
   const REALM_POINTS = 3;
   const BANNER_POINTS = 3;
   const BANNER_CRESTS = 3;
+  // The first seat is called "You" by default, which reads in the second person:
+  // "You take…", "Your turn", "from you". Every other name reads in the third person.
+  const isYou = (name) => name === "You";
+  const act = (name, third, base) => `${name} ${isYou(name) ? base : third}`;
+  const owner = (name) => (isYou(name) ? "Your" : `${name}'s`);
+  const object = (name) => (isYou(name) ? "you" : name);
+
   const DOUBLE_MIN = 4; // a pile needs this many shards before you may take 2 of it
   const DISPLAY = 4; // face-up recruits per level
 
@@ -124,7 +131,7 @@
     s.realms = tiles.map((tile) => ({ tile, side: rand(s) < 0.5 ? 0 : 1, owner: null }));
     s.first = o.first != null ? o.first % n : Math.floor(rand(s) * n);
     s.current = s.first;
-    log(s, `A new game begins. ${s.players[s.current].name} goes first.`, "system");
+    log(s, `A new game begins. ${act(s.players[s.current].name, "goes", "go")} first.`, "system");
     return s;
   }
 
@@ -327,7 +334,7 @@
     const text = Object.entries(counts)
       .map(([c, n]) => `${n} ${shardName(c)}`)
       .join(", ");
-    log(s, `${p.name} takes ${text}.`, "take");
+    log(s, `${act(p.name, "takes", "take")} ${text}.`, "take");
     emit(s, { type: "take", p: s.current, colors: a.colors.slice() });
     s.passes = 0;
     afterAction(s);
@@ -356,7 +363,7 @@
       seal = true;
     }
     const what = a.deck ? `an unseen level ${a.level} recruit` : card(id).name;
-    log(s, `${p.name} reserves ${what}${seal ? " and takes a Guild Seal" : ""}.`, "reserve");
+    log(s, `${act(p.name, "reserves", "reserve")} ${what}${seal ? ` and ${isYou(p.name) ? "take" : "takes"} a Guild Seal` : ""}.`, "reserve");
     emit(s, { type: "reserve", p: s.current, id, level: a.level, index: a.index, deck: !!a.deck, seal });
     s.passes = 0;
     afterAction(s);
@@ -395,14 +402,14 @@
     const paid = Object.values(pay).reduce((x, y) => x + y, 0);
     log(
       s,
-      `${p.name} recruits ${c.name}${c.points ? ` (+${c.points})` : ""}${paid ? `, paying ${plural(paid, "shard")}` : " for free"}.`,
+      `${act(p.name, "recruits", "recruit")} ${c.name}${c.points ? ` (+${c.points})` : ""}${paid ? `, paying ${plural(paid, "shard")}` : " for free"}.`,
       "recruit",
     );
     emit(s, { type: "recruit", p: s.current, id, from, level: a.level, index: a.index, reserve: a.reserve, pay });
     if (c.level === 3 && !p.eon && s.bank.eon > 0) {
       s.bank.eon--;
       p.eon = true;
-      log(s, `${p.name} gains the Eon Shard.`, "eon");
+      log(s, `${act(p.name, "gains", "gain")} the Eon Shard.`, "eon");
       emit(s, { type: "eon", p: s.current });
     }
     checkBanner(s);
@@ -414,7 +421,7 @@
     needPlay(s);
     if (legalMoves(s)[0].type !== "pass") fail("You can only pass when there's nothing else you can do");
     const p = s.players[s.current];
-    log(s, `${p.name} can't do anything and passes.`, "pass");
+    log(s, `${act(p.name, "can't do anything and passes", "can't do anything and pass")}.`, "pass");
     emit(s, { type: "pass", p: s.current });
     s.passes++;
     afterAction(s);
@@ -440,7 +447,7 @@
       .filter(([, n]) => n)
       .map(([c, n]) => `${n} ${shardName(c)}`)
       .join(", ");
-    log(s, `${p.name} puts back ${text} to keep 10.`, "discard");
+    log(s, `${act(p.name, "puts", "put")} back ${text} to keep 10.`, "discard");
     emit(s, { type: "discard", p: s.current, tokens: t });
     s.phase = "play";
     s.pending = null;
@@ -480,8 +487,8 @@
       log(
         s,
         from == null
-          ? `${s.players[me].name} raises the Vanguard Banner (+${BANNER_POINTS}).`
-          : `${s.players[me].name} takes the Vanguard Banner from ${s.players[from].name}.`,
+          ? `${act(s.players[me].name, "raises", "raise")} the Vanguard Banner (+${BANNER_POINTS}).`
+          : `${act(s.players[me].name, "takes", "take")} the Vanguard Banner from ${object(s.players[from].name)}.`,
         "banner",
       );
       emit(s, { type: "banner", p: me, from });
@@ -504,7 +511,7 @@
     const r = s.realms[i];
     r.owner = s.current;
     s.players[s.current].realms.push(i);
-    log(s, `${realmDef(r).name} joins ${s.players[s.current].name} (+${REALM_POINTS}).`, "realm");
+    log(s, `${realmDef(r).name} joins ${object(s.players[s.current].name)} (+${REALM_POINTS}).`, "realm");
     emit(s, { type: "realm", p: s.current, realm: i });
   }
 
@@ -513,7 +520,7 @@
     if (!s.finalRound && qualifies(s, s.current)) {
       s.finalRound = true;
       s.triggeredBy = s.current;
-      log(s, `${s.players[s.current].name} has everything needed to win! The round is finished so everyone gets the same number of turns.`, "final");
+      log(s, `${act(s.players[s.current].name, "has", "have")} everything needed to win! The round is finished so everyone gets the same number of turns.`, "final");
       emit(s, { type: "final", p: s.current });
     }
     s.current = (s.current + 1) % n;
@@ -574,8 +581,8 @@
     log(
       s,
       reason === "stuck"
-        ? `Nobody can move. ${names} ${winners.length > 1 ? "share" : "takes"} the game on points.`
-        : `${names} ${winners.length > 1 ? "share the victory" : "wins"} with ${top.points} points!`,
+        ? `Nobody can move. ${winners.length > 1 ? `${names} share` : act(names, "takes", "take")} the game on points.`
+        : `${winners.length > 1 ? `${names} share the victory` : act(names, "wins", "win")} with ${top.points} points!`,
       "win",
     );
     emit(s, { type: "over", winners });
@@ -586,6 +593,8 @@
   }
 
   return {
+    act,
+    owner,
     COLORS,
     CARDS,
     REALMS,

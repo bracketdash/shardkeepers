@@ -39,9 +39,9 @@
   };
 
   const SPEEDS = [
-    { icon: "⏵", name: "Relaxed", ms: 1100 },
-    { icon: "⏩", name: "Quick", ms: 550 },
-    { icon: "⏭", name: "Instant", ms: 60 },
+    { name: "Relaxed", ms: 1100 },
+    { name: "Quick", ms: 550 },
+    { name: "Instant", ms: 60 },
   ];
   const CPU_NAMES = ["Wren", "Orsa", "Kit", "Bram"];
   const HISTORY_MAX = 60;
@@ -140,10 +140,10 @@
 
   function toast(text, kind) {
     const t = document.createElement("div");
-    t.className = `toast ${kind || ""}`;
+    t.className = `hg-toast toast${kind ? ` hg-toast--${kind === "turn" ? "gold" : kind}` : ""}`;
     t.textContent = text;
     $("#toasts").appendChild(t);
-    setTimeout(() => t.classList.add("out"), 2600);
+    setTimeout(() => t.classList.add("is-out"), 2600);
     setTimeout(() => t.remove(), 3100);
     while ($("#toasts").children.length > 3) $("#toasts").firstChild.remove();
   }
@@ -153,17 +153,37 @@
 
   // ------------------------------------------------------------- screens ---
 
+  // Three screens, as in every Hatch game: the title (main menu), setup, and the game.
   function showScreen(name) {
-    $("#screen-setup").classList.toggle("hidden", name !== "setup");
-    $("#screen-game").classList.toggle("hidden", name !== "game");
+    ["title", "setup", "game"].forEach((n) => $(`#screen-${n}`).classList.toggle("hidden", n !== name));
     document.body.classList.toggle("in-game", name === "game");
+    if (name !== "game") toggleLog(false);
+    if (name === "title") renderTitle();
     if (name === "setup") renderSetup();
+    document.documentElement.scrollTop = 0;
   }
 
   function goToMenu() {
     clearTimeout(ui.timer);
     closeModal();
-    showScreen("setup");
+    showScreen("title");
+  }
+
+  function renderTitle() {
+    const saved = store.get("sk_save", null);
+    const btn = $("#btn-continue");
+    const can = !!(saved && saved.state && saved.state.phase !== "over");
+    btn.classList.toggle("hidden", !can);
+    if (can) {
+      const s = saved.state;
+      $("#continue-desc").textContent = `Round ${s.round} · ${s.players.map((p) => p.name).join(" vs ")}`;
+    }
+    // Only one gold button: Continue when there's a game to go back to, else New game.
+    $("#btn-new").classList.toggle("hg-btn--primary", !can);
+    const rec = store.get("sk_record", { played: 0, won: 0 });
+    $("#record").innerHTML = rec.played
+      ? `<span class="hg-record">Against the computer <b>${rec.won} won</b> of ${plural(rec.played, "game")}</span>`
+      : `<span class="hg-record">No games against the computer yet. Your record will appear here.</span>`;
   }
 
   function saveSetup() {
@@ -179,14 +199,13 @@
     const seats = setup.seats.slice(0, setup.n);
     $("#seats").innerHTML = seats
       .map(
-        (s, i) => `<div class="seat p${i}">
-        <span class="seat-dot" aria-hidden="true"></span>
-        <input class="seat-name" data-i="${i}" value="${esc(s.name)}" maxlength="16" aria-label="Player ${i + 1} name" />
-        <div class="seg small" role="radiogroup" aria-label="Player ${i + 1} is">
+        (s, i) => `<div class="hg-seat seat hg-p${i}">
+        <input class="hg-input seat-name" data-i="${i}" value="${esc(s.name)}" maxlength="16" aria-label="Player ${i + 1} name" />
+        <div class="hg-seg hg-seg--sm" role="radiogroup" aria-label="Player ${i + 1} is">
           <button data-i="${i}" data-kind="human" class="${s.kind === "human" ? "on" : ""}" role="radio" aria-checked="${s.kind === "human"}">Human</button>
           <button data-i="${i}" data-kind="cpu" class="${s.kind === "cpu" ? "on" : ""}" role="radio" aria-checked="${s.kind === "cpu"}">Computer</button>
         </div>
-        <select class="seat-diff${s.kind === "cpu" ? "" : " invisible"}" data-i="${i}" aria-label="Player ${i + 1} difficulty">
+        <select class="hg-select hg-seat-level seat-diff${s.kind === "cpu" ? "" : " is-off"}" data-i="${i}" aria-label="Player ${i + 1} difficulty"${s.kind === "cpu" ? "" : ' tabindex="-1"'}>
           ${["easy", "normal", "hard"].map((d) => `<option value="${d}"${s.difficulty === d ? " selected" : ""}>${d[0].toUpperCase() + d.slice(1)}</option>`).join("")}
         </select>
       </div>`,
@@ -202,17 +221,8 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-checked", on);
     });
-    const saved = store.get("sk_save", null);
-    const box = $("#continue-box");
-    if (saved && saved.state && saved.state.phase !== "over") {
-      box.classList.remove("hidden");
-      const s = saved.state;
-      $("#continue-desc").textContent = ` Round ${s.round} · ${s.players.map((p) => p.name).join(" vs ")}`;
-    } else box.classList.add("hidden");
-    const rec = store.get("sk_record", { played: 0, won: 0 });
-    $("#record").textContent = rec.played
-      ? `Your record against the computer: ${rec.won} won of ${plural(rec.played, "game")}.`
-      : "No games against the computer yet. Your record will appear here.";
+    const cpus = seats.filter((s) => s.kind === "cpu").length;
+    $("#setup-summary").textContent = `${plural(setup.n, "player")}: ${setup.n - cpus} human, ${cpus} computer`;
   }
 
   function startGame(seed) {
@@ -307,7 +317,7 @@
       if (ev.type === "realm" || ev.type === "banner" || ev.type === "eon") sound = "honor";
       if (ev.type === "final") {
         sound = "alert";
-        toast(`${next.players[ev.p].name} has met all three goals! Final round.`, "gold");
+        toast(`${E.act(next.players[ev.p].name, "has", "have")} met all three goals! Final round.`, "gold");
       }
     });
     if (sound) SFX.play(sound);
@@ -324,7 +334,7 @@
     if (last) say(last.text);
     if (next.phase !== "over" && next.current !== prev.current && next.players[next.current].kind === "human") {
       const humans = next.players.filter((p) => p.kind === "human").length;
-      if (humans > 1) toast(`${next.players[next.current].name}'s turn`, "turn");
+      if (humans > 1) toast(`${E.owner(next.players[next.current].name)} turn`, "turn");
       SFX.play("turn");
     }
   }
@@ -467,14 +477,16 @@
     $("#btn-undo").disabled = !history.length;
     $("#btn-redo").disabled = !redoStack.length;
     $("#btn-hint").disabled = !myTurn();
-    const sp = SPEEDS[ui.speed];
-    $("#btn-speed").textContent = sp.icon;
-    $("#btn-speed").title = `Computer speed: ${sp.name}`;
-    $("#btn-sound").textContent = SFX.muted ? "🔇" : "🔊";
+    renderSoundButton();
+    $("#topbar-status").innerHTML =
+      state.phase === "over" ? "Game over" : `Round <b>${state.round}</b> · ${esc(E.owner(state.players[state.current].name))} turn`;
+    $("#topbar-status").classList.toggle("hidden", state.phase !== "over" && !!state.finalRound);
     const flag = $("#final-flag");
     if (state.phase !== "over" && state.finalRound) {
       flag.classList.remove("hidden");
-      flag.textContent = `⏳ Final round: ${state.players[state.triggeredBy].name} has met all three goals`;
+      // On a phone the notice keeps just "Final round"; the full line is in the log and the toast.
+      flag.innerHTML = `Final round<span class="hg-phone-hide">: ${esc(E.act(state.players[state.triggeredBy].name, "has", "have"))} met all three goals</span>`;
+      flag.title = `Final round: ${E.act(state.players[state.triggeredBy].name, "has", "have")} met all three goals`;
     } else flag.classList.add("hidden");
   }
 
@@ -543,7 +555,7 @@
         return `<div class="opp p${i}${active ? " active" : ""}">
           <div class="opp-head">
             <span class="pname" title="${p.kind === "cpu" ? `Computer, ${p.difficulty}` : "Human"}">${esc(p.name)}</span>
-            ${thinking ? '<span class="thinking" aria-label="thinking"></span>' : ""}
+            ${thinking ? '<span class="hg-spinner thinking" aria-label="thinking"></span>' : ""}
             <span class="opp-honors">${honorsOf(i)}</span>
             ${goalsHtml(i, true)}
           </div>
@@ -662,28 +674,28 @@
     if (state.phase === "over") {
       const r = state.result;
       box.innerHTML = `<div class="action-title">Game over</div>
-        <p>${r.winners.map((w) => esc(state.players[w].name)).join(" and ")} ${r.winners.length > 1 ? "share the win" : "wins"}.</p>
-        <div class="action-buttons"><button class="btn primary" data-act="results">See results</button><button class="btn ghost" data-act="rematch">Play again</button></div>`;
+        <p>${r.winners.length > 1 ? `${r.winners.map((w) => esc(state.players[w].name)).join(" and ")} share the win` : esc(E.act(state.players[r.winners[0]].name, "wins", "win"))}.</p>
+        <div class="action-buttons"><button class="hg-btn hg-btn--primary" data-act="results">Results</button><button class="hg-btn" data-act="rematch">Rematch</button></div>`;
       return;
     }
     const p = state.players[state.current];
     if (!canAct()) {
-      box.innerHTML = `<div class="action-title"><span class="thinking"></span> ${esc(p.name)} is thinking…</div>
-        <p class="muted">Computer players take a moment so you can follow along. Change their speed with ⏵ above.</p>`;
+      box.innerHTML = `<div class="action-title"><span class="hg-spinner thinking"></span> ${esc(p.name)} is thinking…</div>
+        <p class="hg-muted">Computer players take a moment so you can follow along. Change their speed in Settings.</p>`;
       return;
     }
     if (!myTurn()) {
-      box.innerHTML = `<div class="action-title">${esc(p.name)}'s turn</div>`;
+      box.innerHTML = `<div class="action-title">${esc(E.owner(p.name))} turn</div>`;
       return;
     }
     if (state.phase !== "play") {
       box.innerHTML = `<div class="action-title">One more step</div>
         <p>${state.phase === "discard" ? "You're holding more than 10 shards. Choose which to put back." : "More than one realm wants to join you. Choose one."}</p>
-        <div class="action-buttons"><button class="btn primary" data-act="reopen">Choose</button></div>`;
+        <div class="action-buttons"><button class="hg-btn hg-btn--primary" data-act="reopen">Choose</button></div>`;
       return;
     }
     const intro = `<div class="action-title"><span class="pcolor p${state.current}">${esc(p.name)}</span>, your turn</div>`;
-    const hintNote = ui.hint ? `<p class="hint-note">💡 Suggested move. Change it or go ahead.</p>` : "";
+    const hintNote = ui.hint ? `<p class="hint-note">${HG.icon("hint")} Suggested move. Change it or go ahead.</p>` : "";
 
     if (ui.sel.length) {
       const err = E.takeError(state, ui.sel);
@@ -692,8 +704,8 @@
         <div class="pick-row">${ui.sel.map((c) => shardChip(c, null, { cls: "big" })).join("")}</div>
         <p class="${err ? "warn" : "muted"}">${err ? esc(err) + "." : after > E.TOKEN_LIMIT ? `You'll have ${after} shards, so you'll put ${after - E.TOKEN_LIMIT} back.` : "Take these shards."}</p>
         <div class="action-buttons">
-          <button class="btn primary" data-act="take" ${err ? "disabled" : ""}>Take ${plural(ui.sel.length, "shard")}</button>
-          <button class="btn ghost" data-act="clear">Clear</button>
+          <button class="hg-btn hg-btn--primary" data-act="take" ${err ? "disabled" : ""}>Take ${plural(ui.sel.length, "shard")}</button>
+          <button class="hg-btn hg-btn--ghost" data-act="clear">Clear</button>
         </div>`;
       return;
     }
@@ -708,8 +720,8 @@
           <p>Reserve the top recruit of the level ${c.deck} deck without looking${sealNote}. Only you will see it.</p>
           ${reserveFull ? `<p class="warn">You already have ${E.MAX_RESERVED} reserved recruits.</p>` : ""}
           <div class="action-buttons">
-            <button class="btn primary" data-act="reserve" ${reserveFull ? "disabled" : ""}>Reserve unseen</button>
-            <button class="btn ghost" data-act="clear">Cancel</button>
+            <button class="hg-btn hg-btn--primary" data-act="reserve" ${reserveFull ? "disabled" : ""}>Reserve unseen</button>
+            <button class="hg-btn hg-btn--ghost" data-act="clear">Cancel</button>
           </div>`;
         return;
       }
@@ -738,9 +750,9 @@
         ${payHtml}
         <ul class="extras">${extras.map((x) => `<li>${x}</li>`).join("")}</ul>
         <div class="action-buttons">
-          <button class="btn primary" data-act="recruit" ${pay ? "" : "disabled"}>Recruit</button>
-          ${fromReserve ? "" : `<button class="btn secondary" data-act="reserve" ${reserveFull ? "disabled" : ""} title="${reserveFull ? `You already have ${E.MAX_RESERVED} reserved` : `Hold it for later${sealNote}`}">Reserve${state.bank.seal > 0 ? " +✪" : ""}</button>`}
-          <button class="btn ghost" data-act="clear">Cancel</button>
+          <button class="hg-btn hg-btn--primary" data-act="recruit" ${pay ? "" : "disabled"}>Recruit</button>
+          ${fromReserve ? "" : `<button class="hg-btn" data-act="reserve" ${reserveFull ? "disabled" : ""} title="${reserveFull ? `You already have ${E.MAX_RESERVED} reserved` : `Hold it for later${sealNote}`}">Reserve${state.bank.seal > 0 ? " +✪" : ""}</button>`}
+          <button class="hg-btn hg-btn--ghost" data-act="clear">Cancel</button>
         </div>`;
       return;
     }
@@ -748,7 +760,7 @@
     const moves = E.legalMoves(state);
     if (moves[0].type === "pass") {
       box.innerHTML = `${intro}<p>There's nothing you can do this turn: no shards to take, no space to reserve and nothing you can afford.</p>
-        <div class="action-buttons"><button class="btn primary" data-act="pass">Pass</button></div>`;
+        <div class="action-buttons"><button class="hg-btn hg-btn--primary" data-act="pass">Pass</button></div>`;
       return;
     }
     const affordable = moves.filter((m) => m.type === "recruit").length;
@@ -758,7 +770,7 @@
         <li><b>Recruit</b> a hero by paying their cost. ${affordable ? `<span class="good">${plural(affordable, "recruit")} you can afford ${affordable === 1 ? "is" : "are"} glowing.</span>` : "Your recruits make later ones cheaper."}</li>
         <li><b>Reserve</b> a hero or a face-down card from a deck to recruit later, and take a wild Guild Seal.</li>
       </ol>
-      <div class="action-buttons"><button class="btn ghost" data-act="hint">💡 Suggest a move</button></div>`;
+      <div class="action-buttons"><button class="hg-btn hg-btn--ghost" data-act="hint">${HG.icon("hint")}Suggest a move<kbd class="hg-kbd">H</kbd></button></div>`;
   }
 
   function renderMe() {
@@ -812,22 +824,38 @@
     const list = $("#log-list");
     list.innerHTML = state.log
       .slice(-150)
-      .map((l) => `<li class="log-${l.kind} p${l.p}">${esc(l.text)}</li>`)
+      .map((l) => `<li class="log-${l.kind} hg-p${l.p}"><span class="hg-dot" aria-hidden="true"></span><span>${esc(l.text)}</span></li>`)
       .join("");
-    list.scrollTop = list.scrollHeight;
+    const body = list.parentElement;
+    body.scrollTop = body.scrollHeight;
   }
 
   // -------------------------------------------------------------- modals ---
 
-  function openModal(kind, html, cls) {
+  /**
+   * Open the one window. Every window has the same parts (design system:
+   * head with the title and a close button, a body, and a foot of buttons).
+   * o: { title, body, foot, size: "narrow" | "wide", cls, closable }
+   */
+  function openModal(kind, o) {
     ui.modal = kind;
     const card = $("#modal-card");
-    card.className = `modal-card ${cls || ""}`;
-    card.innerHTML = html;
+    const closable = o.closable !== false;
+    card.className = `hg-modal${o.size ? ` hg-modal--${o.size}` : ""} modal-${kind} ${o.cls || ""}`;
+    card.innerHTML =
+      (o.title != null
+        ? `<div class="hg-modal-head"><h2>${o.title}</h2>${closable ? `<button class="hg-icon-btn" data-act="close" aria-label="Close">${HG.icon("close")}</button>` : ""}</div>`
+        : "") +
+      `<div class="hg-modal-body">${o.body || ""}</div>` +
+      (o.foot ? `<div class="hg-modal-foot">${o.foot}</div>` : "");
     $("#modal").classList.remove("hidden");
-    const focus = $("[autofocus]", card) || $(".btn.primary", card) || $("button", card);
+    const focus = $("[autofocus]", card) || $(".hg-btn--primary", card) || $("button", card);
     if (focus) focus.focus();
     return card;
+  }
+  /** Windows the player must answer (put back shards, choose a realm) can't be closed. */
+  function modalClosable() {
+    return ui.modal && ui.modal !== "discard" && ui.modal !== "realm";
   }
   function closeModal() {
     ui.modal = null;
@@ -847,24 +875,21 @@
     const need = state.pending.discard;
     ui.putBack = ui.putBack || {};
     const kinds = [...COLORS, "seal"].filter((c) => p.tokens[c] > 0);
-    const el = openModal(
-      "discard",
-      `<h2>Too many shards</h2>
-      <p>You can hold ${E.TOKEN_LIMIT} at the end of your turn${p.eon ? " (your Eon Shard counts, and it stays with you)" : ""}. Choose <b>${plural(need, "shard")}</b> to put back.</p>
+    const el = openModal("discard", {
+      title: "Too many shards",
+      closable: false,
+      body: `<p>You can hold ${E.TOKEN_LIMIT} at the end of your turn${p.eon ? " (your Eon Shard counts, and it stays with you)" : ""}. Choose <b>${plural(need, "shard")}</b> to put back.</p>
       <div class="putback">${kinds
         .map(
           (c) => `<div class="pb-row" data-c="${c}">${shardChip(c, null)}<span class="pb-name">${SHARDS[c].name}</span>
           <span class="muted pb-have">have ${p.tokens[c]}</span>
-          <div class="stepper"><button class="minus" aria-label="Keep one more ${SHARDS[c].name}">−</button><span class="val">0</span><button class="plus" aria-label="Put back one more ${SHARDS[c].name}">+</button></div></div>`,
+          <div class="hg-stepper"><button class="minus" aria-label="Keep one more ${SHARDS[c].name}">${HG.icon("minus")}</button><span class="hg-stepper-val val">0</span><button class="plus" aria-label="Put back one more ${SHARDS[c].name}">${HG.icon("plus")}</button></div></div>`,
         )
         .join("")}</div>
-      <p class="pb-summary"></p>
-      <div class="modal-actions">
-        <button class="btn ghost" data-act="pb-auto">Choose for me</button>
-        <button class="btn primary" data-act="pb-ok">Put back</button>
-      </div>`,
-      "discard",
-    );
+      <p class="pb-summary"></p>`,
+      foot: `<button class="hg-btn hg-btn--ghost" data-act="pb-auto">Choose for me</button>
+        <button class="hg-btn hg-btn--primary" data-act="pb-ok">Put back</button>`,
+    });
     const refresh = () => {
       const total = Object.values(ui.putBack).reduce((a, b) => a + b, 0);
       $$(".pb-row", el).forEach((row) => {
@@ -901,18 +926,17 @@
   }
 
   function openRealm() {
-    const el = openModal(
-      "realm",
-      `<h2>A realm joins you</h2>
-      <p>You qualify for more than one realm, but only one can join you each turn. Which one?</p>
+    const el = openModal("realm", {
+      title: "A realm joins you",
+      closable: false,
+      body: `<p>You qualify for more than one realm, but only one can join you each turn. Which one?</p>
       <div class="realm-pick">${state.pending.realms
         .map((ri) => {
           const d = E.realmDef(state.realms[ri]);
-          return `<button class="btn secondary" data-realm="${ri}">⌂ ${esc(d.name)} <span class="muted">+${E.REALM_POINTS}</span></button>`;
+          return `<button class="hg-btn hg-btn--lg hg-btn--block" data-realm="${ri}">⌂ ${esc(d.name)} <span class="hg-muted">+${E.REALM_POINTS}</span></button>`;
         })
         .join("")}</div>`,
-      "realm",
-    );
+    });
     $$("[data-realm]", el).forEach((b) =>
       b.addEventListener("click", () => {
         closeModal();
@@ -922,10 +946,10 @@
   }
 
   function openRules() {
-    openModal(
-      "rules",
-      `<button class="modal-x icon-btn" data-act="close" aria-label="Close">✕</button>
-      <h2>How to play</h2>
+    openModal("rules", {
+      title: "How to play",
+      size: "wide",
+      body: `<div class="hg-prose">
       <p class="lead">Recruit heroes from five factions, win over realms, and be the first to meet <b>all three goals</b>:</p>
       <ul class="goals-list">
         <li><b>${E.WIN_POINTS} points</b> from recruits, realms and the Vanguard Banner,</li>
@@ -948,9 +972,19 @@
       <h3>The end</h3>
       <p>When someone meets all three goals, the round is played out so everyone has had the same number of turns. Of the players who meet all three goals, the most points wins. A tie goes to the holder of the Vanguard Banner, then to whoever has fewer recruits; after that, the winners share it.</p>
       <h3>Keys</h3>
-      <p class="keys"><kbd>1</kbd>–<kbd>5</kbd> pick shards (press twice for 2 of a kind) · <kbd>Enter</kbd> take or recruit · <kbd>R</kbd> reserve · <kbd>Esc</kbd> clear · <kbd>H</kbd> suggest a move · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>L</kbd> log · <kbd>M</kbd> sound · <kbd>?</kbd> this help</p>`,
-      "wide",
-    );
+      <div class="hg-keys">
+        <span><kbd class="hg-kbd">1</kbd>–<kbd class="hg-kbd">5</kbd></span><span>Pick shards (press twice for 2 of a kind)</span>
+        <kbd class="hg-kbd">Enter</kbd><span>Take the shards, or recruit the selected hero</span>
+        <kbd class="hg-kbd">R</kbd><span>Reserve the selected hero or deck</span>
+        <kbd class="hg-kbd">H</kbd><span>Suggest a move</span>
+        <span><kbd class="hg-kbd">Ctrl</kbd>+<kbd class="hg-kbd">Z</kbd> / <kbd class="hg-kbd">Y</kbd></span><span>Undo / redo</span>
+        <kbd class="hg-kbd">Esc</kbd><span>Close a window, clear your selection, or open the menu</span>
+        <kbd class="hg-kbd">L</kbd><span>Game log</span>
+        <kbd class="hg-kbd">M</kbd><span>Sound on or off</span>
+        <kbd class="hg-kbd">?</kbd><span>How to play</span>
+      </div></div>`,
+      foot: `<button class="hg-btn hg-btn--primary" data-act="close">Got it</button>`,
+    });
   }
 
   function showVictory() {
@@ -974,9 +1008,9 @@
       .map((row, place) => {
         const p = state.players[row.p];
         const g = E.goals(state, row.p);
-        return `<tr class="${r.winners.includes(row.p) ? "winner" : ""}">
+        return `<tr class="${r.winners.includes(row.p) ? "hg-winner" : ""}">
           <td>${r.winners.includes(row.p) ? "👑" : place + 1}</td>
-          <td><span class="pcolor p${row.p}">${esc(p.name)}</span></td>
+          <td><span class="hg-pc hg-p${row.p}">${esc(p.name)}</span></td>
           <td><b>${row.points}</b></td>
           <td>${g.colors}/5</td>
           <td>${g.eon ? "⧗" : "–"}</td>
@@ -986,37 +1020,91 @@
         </tr>`;
       })
       .join("");
-    openModal(
-      "victory",
-      `<div class="victory-head ${won ? "won" : ""}">
-        <div class="crown" aria-hidden="true">${r.reason === "stuck" ? "⏸" : "👑"}</div>
-        <h2 id="victory-title">${names} ${r.winners.length > 1 ? "share the victory" : "wins"}!</h2>
-        <p class="muted">${r.reason === "stuck" ? "Nobody could move any more, so the game ended on points." : `After ${plural(state.round, "round")}.`}${r.why ? ` They ${esc(r.why)}.` : ""}</p>
+    const pc = r.winners.length === 1 ? ` hg-p${r.winners[0]}` : "";
+    openModal("victory", {
+      title: "Results",
+      size: "wide",
+      body: `<div class="hg-results-hero${pc}">
+        <div class="hg-results-icon" aria-hidden="true">${HG.icon(r.reason === "stuck" ? "hourglass" : "crown")}</div>
+        <h2 id="victory-title" class="hg-results-title">${r.winners.length > 1 ? `${names} share the victory` : esc(E.act(state.players[r.winners[0]].name, "wins", "win"))}!</h2>
+        <p class="hg-results-sub">${r.reason === "stuck" ? "Nobody could move any more, so the game ended on points." : `After ${plural(state.round, "round")}.`}${r.why ? ` They ${esc(r.why)}.` : ""}</p>
       </div>
-      <table class="standings">
-        <thead><tr><th></th><th>Player</th><th>Points</th><th>Colors</th><th>Eon</th><th>Recruits</th><th>Realms</th><th>Banner</th></tr></thead>
+      <div class="hg-table-wrap"><table class="hg-table standings">
+        <thead><tr><th></th><th>Player</th><th data-short="Pts">Points</th><th data-short="Clr">Colors</th><th>Eon</th><th data-short="Rec">Recruits</th><th data-short="Rlm">Realms</th><th data-short="Flag">Banner</th></tr></thead>
         <tbody>${rows}</tbody>
-      </table>
-      <div class="modal-actions">
-        <button class="btn ghost" data-act="view-board">See the table</button>
-        <button class="btn ghost" data-act="menu">Main menu</button>
-        <button class="btn primary" data-act="rematch">Play again</button>
-      </div>`,
-      "wide victory",
-    );
+      </table></div>`,
+      foot: `<button class="hg-btn hg-btn--ghost" data-act="menu">Main menu</button>
+        <button class="hg-btn hg-btn--ghost" data-act="view-board">View board</button>
+        <span class="hg-spacer"></span>
+        <button class="hg-btn" data-act="new-game">New game</button>
+        <button class="hg-btn hg-btn--primary" data-act="rematch">Rematch</button>`,
+    });
     if (won) confetti();
+  }
+
+  // The in-game Menu, in the order every Hatch game uses.
+  function openMenu() {
+    const over = state && state.phase === "over";
+    openModal("menu", {
+      title: "Menu",
+      size: "narrow",
+      body: `<div class="hg-menu-list">
+        <button class="hg-btn hg-btn--primary hg-btn--lg" data-act="close" autofocus>${HG.icon("play")}Resume</button>
+        ${over ? `<button class="hg-btn hg-btn--lg" data-act="results">${HG.icon("trophy")}Results</button>` : ""}
+        <button class="hg-btn" data-act="rules">${HG.icon("book")}How to play</button>
+        <button class="hg-btn" data-act="log">${HG.icon("log")}Game log</button>
+        <button class="hg-btn" data-act="settings">${HG.icon("settings")}Settings</button>
+        <button class="hg-btn" data-act="restart">${HG.icon("refresh")}Restart game</button>
+        <button class="hg-btn hg-btn--ghost" data-act="menu">${HG.icon("exit")}Main menu${over ? "" : ' <span class="hg-menu-note">(your game is saved)</span>'}</button>
+      </div>`,
+    });
+  }
+
+  function openSettings() {
+    const back = ui.modal === "menu";
+    openModal("settings", {
+      title: "Settings",
+      body: `<div class="hg-set-row">
+          <div class="hg-set-text"><b>Sound</b><span>Effects for every move. Key: M.</span></div>
+          <label class="hg-switch"><input type="checkbox" data-set="sound"${SFX.muted ? "" : " checked"} aria-label="Sound" /><span></span></label>
+        </div>
+        <div class="hg-set-row">
+          <div class="hg-set-text"><b>Computer speed</b><span>How long computer players wait before each move.</span></div>
+          <div class="hg-seg" role="radiogroup" aria-label="Computer speed">${SPEEDS.map(
+            (sp, i) => `<button data-set="speed" data-val="${i}" role="radio" class="${ui.speed === i ? "on" : ""}" aria-checked="${ui.speed === i}">${sp.name}</button>`,
+          ).join("")}</div>
+        </div>
+        <div class="hg-set-row">
+          <div class="hg-set-text"><b>Your record</b><span>Clear your games won against the computer.</span></div>
+          <button class="hg-btn hg-btn--ghost" data-act="reset-record">Reset</button>
+        </div>`,
+      foot: `<button class="hg-btn hg-btn--primary" data-act="${back ? "menu-back" : "close"}">Done</button>`,
+    });
+  }
+
+  let pendingConfirm = null;
+  function confirmBox(title, text, okLabel, onOk, danger) {
+    pendingConfirm = onOk;
+    openModal("confirm", {
+      title: esc(title),
+      size: "narrow",
+      body: `<p>${text}</p>`,
+      foot: `<button class="hg-btn hg-btn--ghost" data-act="close">Cancel</button>
+        <button class="hg-btn ${danger ? "hg-btn--danger" : "hg-btn--primary"}" data-act="confirm-ok" autofocus>${esc(okLabel)}</button>`,
+    });
   }
 
   function confetti() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = document.createElement("div");
-    box.className = "confetti";
+    box.className = "hg-confetti";
     for (let i = 0; i < 60; i++) {
       const b = document.createElement("i");
       b.style.left = Math.random() * 100 + "%";
       b.style.background = `hsl(${[205, 24, 275, 352, 48][i % 5]} 90% 60%)`;
       b.style.animationDelay = Math.random() * 0.8 + "s";
       b.style.animationDuration = 2 + Math.random() * 1.5 + "s";
+      b.style.transform = `rotate(${Math.random() * 360}deg)`;
       box.appendChild(b);
     }
     document.body.appendChild(box);
@@ -1043,10 +1131,50 @@
       if (a === "results") return showVictory();
       if (a === "close" || a === "view-board") return closeModal();
       if (a === "menu") return goToMenu();
+      if (a === "menu-back") return openMenu();
+      if (a === "rules") return openRules();
+      if (a === "settings") return openSettings();
+      if (a === "log") {
+        closeModal();
+        return toggleLog(true);
+      }
+      if (a === "restart")
+        return confirmBox("Restart the game?", "Start again from the first turn, with the same players.", "Restart", () => {
+          closeModal();
+          startGame();
+        });
+      if (a === "confirm-ok") {
+        const cb = pendingConfirm;
+        pendingConfirm = null;
+        closeModal();
+        if (cb) cb();
+        return;
+      }
+      if (a === "reset-record") {
+        store.del("sk_record");
+        toast("Your record is cleared");
+        return;
+      }
+      if (a === "new-game") {
+        clearTimeout(ui.timer);
+        closeModal();
+        return showScreen("setup");
+      }
       if (a === "rematch") {
         closeModal();
         return startGame();
       }
+    }
+    const set = t.closest("button[data-set]");
+    if (set && set.dataset.set === "speed") {
+      ui.speed = Number(set.dataset.val);
+      store.set("sk_speed", ui.speed);
+      $$('[data-set="speed"]').forEach((b) => {
+        const on = b === set;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", on);
+      });
+      return;
     }
     if (!state || $("#screen-game").classList.contains("hidden")) return;
     const vault = t.closest(".vault[data-color]");
@@ -1076,12 +1204,15 @@
     if (e.target.matches && e.target.matches("input, select, textarea")) return;
     const k = e.key;
     if (k === "Escape") {
-      if (ui.modal && ui.modal !== "discard" && ui.modal !== "realm") return closeModal();
-      if ($("#log").classList.contains("open")) return toggleLog(false);
+      // Close the top window, then the log, then clear the selection, then open the menu.
+      if (ui.modal) return modalClosable() ? closeModal() : undefined;
+      // The log only covers the table below 1100px; on a wide screen it sits beside it.
+      if ($("#log").classList.contains("is-open") && window.innerWidth < 1280) return toggleLog(false); // where it covers the table
       if (ui.sel.length || ui.card) {
         resetSelection();
-        render();
+        return render();
       }
+      if (state && !$("#screen-game").classList.contains("hidden")) openMenu();
       return;
     }
     if (ui.modal) return;
@@ -1116,14 +1247,22 @@
 
   function toggleLog(open) {
     const el = $("#log");
-    const on = open == null ? !el.classList.contains("open") : open;
-    el.classList.toggle("open", on);
-    document.body.classList.toggle("log-open", on);
-    if (on) renderLog();
+    const on = open == null ? !el.classList.contains("is-open") : open;
+    el.classList.toggle("is-open", on);
+    document.body.classList.toggle("hg-drawer-open", on);
+    $("#btn-log").setAttribute("aria-expanded", on);
+    if (on && state) renderLog();
+  }
+  function renderSoundButton() {
+    const b = $("#btn-sound");
+    HG.setIcon(b, SFX.muted ? "sound-off" : "sound-on");
+    b.setAttribute("aria-pressed", !SFX.muted);
   }
   function toggleSound() {
     SFX.toggle();
-    $("#btn-sound").textContent = SFX.muted ? "🔇" : "🔊";
+    renderSoundButton();
+    const box = $('[data-set="sound"]');
+    if (box) box.checked = !SFX.muted;
     toast(SFX.muted ? "Sound off" : "Sound on");
   }
 
@@ -1132,24 +1271,24 @@
     document.addEventListener("dblclick", onDblClick);
     document.addEventListener("keydown", onKey);
     $("#modal").addEventListener("click", (e) => {
-      if (e.target.id === "modal" && ui.modal && ui.modal !== "discard" && ui.modal !== "realm") closeModal();
+      if (e.target.id === "modal" && modalClosable()) closeModal();
+    });
+    $("#modal").addEventListener("change", (e) => {
+      if (e.target.matches('[data-set="sound"]') && e.target.checked === SFX.muted) toggleSound();
     });
     $("#btn-undo").addEventListener("click", undo);
     $("#btn-redo").addEventListener("click", redo);
     $("#btn-hint").addEventListener("click", showHint);
-    $("#btn-speed").addEventListener("click", () => {
-      ui.speed = (ui.speed + 1) % SPEEDS.length;
-      store.set("sk_speed", ui.speed);
-      renderTopbar();
-      toast(`Computer speed: ${SPEEDS[ui.speed].name}`);
-    });
     $("#btn-sound").addEventListener("click", toggleSound);
     $("#btn-log").addEventListener("click", () => toggleLog());
     $("#btn-log-close").addEventListener("click", () => toggleLog(false));
     $("#btn-rules").addEventListener("click", openRules);
+    $("#btn-settings").addEventListener("click", openSettings);
+    $("#btn-menu").addEventListener("click", openMenu);
     $("#btn-how").addEventListener("click", openRules);
-    $("#btn-menu").addEventListener("click", goToMenu);
-    $("#brand").addEventListener("click", goToMenu);
+    $("#btn-title-settings").addEventListener("click", openSettings);
+    $("#btn-new").addEventListener("click", () => showScreen("setup"));
+    $("#btn-setup-back").addEventListener("click", () => showScreen("title"));
     $("#btn-start").addEventListener("click", () => startGame());
     $("#btn-continue").addEventListener("click", resume);
 
@@ -1194,7 +1333,8 @@
   // ----------------------------------------------------------------- boot ---
 
   bind();
-  showScreen("setup");
+  renderSoundButton();
+  showScreen("title");
 
   // Test and debugging hooks.
   window.SK.app = {

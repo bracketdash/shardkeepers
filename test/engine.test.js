@@ -93,6 +93,18 @@ test("setup: the same seed deals the same game; the first player can be chosen o
 
 // ---------------------------------------------------------- take shards ---
 
+test("a player named You reads in the second person; other names in the third", () => {
+  let s = E.createGame({ seed: 1, first: 0, players: [{ name: "You", kind: "human" }, { name: "Orsa", kind: "human" }] });
+  assert.match(s.log[0].text, /You go first\./);
+  s = E.dispatch(s, { type: "take", colors: ["tide", "ember", "light"] });
+  assert.match(s.log[s.log.length - 1].text, /^You take 1 Tide/);
+  s = E.dispatch(s, { type: "take", colors: ["tide", "ember", "light"] });
+  assert.match(s.log[s.log.length - 1].text, /^Orsa takes 1 Tide/);
+  assert.equal(E.owner("You"), "Your");
+  assert.equal(E.owner("Orsa"), "Orsa's");
+  assert.equal(E.act("You", "wins", "win"), "You win");
+});
+
 test("take 3 different shards", () => {
   let s = game();
   s = E.dispatch(s, { type: "take", colors: ["tide", "ember", "light"] });

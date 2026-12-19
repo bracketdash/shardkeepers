@@ -26,11 +26,12 @@ The full rules, with every tie-break, are in [RULES.md](RULES.md) and in the gam
 - Three computer levels: Hard plans a move ahead and watches what you could grab
 - A **Suggest a move** button (H) that shows what the Hard computer would do
 - Affordable recruits glow; any recruit tells you what you'd pay or what's missing
-- Undo and redo, and auto-save with Continue
+- Undo and redo, and auto-save with Continue on the title screen
 - Face-down reserves stay hidden from the other players
 - Game log, toasts for every computer move, end-of-game standings
 - Synthesized sound effects, keyboard controls, screen-reader labels, color shapes on every shard, reduced-motion support
-- Responsive layout for desktop, tablet and phone
+- Built on the shared [Hatch Games design system](https://github.com/bracketdash/hatch-games-design): the same title screen, setup, top bar, menu, settings and windows as Michael's other games
+- Desktop first, and works on a phone
 
 ## Controls
 
@@ -39,11 +40,11 @@ The full rules, with every tie-break, are in [RULES.md](RULES.md) and in the gam
 | `1`–`5` | Pick shards from the vault (press twice for 2 of one color) |
 | `Enter` | Take the picked shards, or recruit the selected hero |
 | `R` | Reserve the selected hero or deck |
-| `Esc` | Clear your selection |
+| `Esc` | Close a window or the log, clear your selection, or open the menu |
 | `H` | Suggest a move |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
 | `L` | Game log |
-| `M` | Sound on or off |
+| `M` | Sound on or off (computer speed is in Settings) |
 | `?` | How to play |
 
 Double-click a glowing recruit to recruit it straight away.
@@ -52,7 +53,8 @@ Double-click a glowing recruit to recruit it straight away.
 
 ```
 index.html          the game (open this)
-css/styles.css      all styling
+hg/                 the Hatch Games design system (copied in; don't edit here)
+css/styles.css      the game's own styling, on top of hg/hatch-games.css
 js/data.js          shards, the 90 recruits and the realms
 js/engine.js        rules engine: pure logic, no DOM
 js/ai.js            computer players

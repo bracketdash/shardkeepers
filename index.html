@@ -6,113 +6,136 @@
     <title>Shardkeepers</title>
     <meta name="description" content="Gather shards, recruit heroes and win over realms. A card game of building up, for 2 to 4 players against the computer or friends on one device." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>" />
+    <meta name="theme-color" content="#0b0f1d" />
+    <link rel="stylesheet" href="hg/hatch-games.css" />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
-  <body>
-    <header class="topbar">
-      <button class="brand" id="brand" title="Shardkeepers: back to the main menu">
-        <span class="brand-mark" aria-hidden="true">◆</span>
-        <span class="brand-name">Shard<em>keepers</em></span>
-      </button>
-      <div id="final-flag" class="final-flag hidden" role="status"></div>
-      <div class="topbar-actions">
-        <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
-        <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
-        <button id="btn-hint" class="icon-btn" title="Suggest a move (H)" aria-label="Suggest a move">💡</button>
-        <button id="btn-speed" class="icon-btn" title="Computer speed" aria-label="Computer speed">⏵</button>
-        <button id="btn-sound" class="icon-btn" title="Sound on/off (M)" aria-label="Toggle sound">🔊</button>
-        <button id="btn-log" class="icon-btn" title="Game log (L)" aria-label="Game log">📜</button>
-        <button id="btn-rules" class="icon-btn" title="How to play (?)" aria-label="How to play">?</button>
-        <button id="btn-menu" class="icon-btn" title="Main menu" aria-label="Main menu">☰</button>
-      </div>
-    </header>
-
-    <main id="app">
-      <!-- Main menu and game setup -->
-      <section id="screen-setup" class="screen">
-        <div class="setup-hero">
-          <div class="hero-art" aria-hidden="true">
-            <div class="hero-card h1"><span>≈</span></div>
-            <div class="hero-card h2"><span>✶</span></div>
-            <div class="hero-card h3"><span>▲</span></div>
-            <div class="hero-gem g1"></div>
-            <div class="hero-gem g2"></div>
-            <div class="hero-gem g3"></div>
-          </div>
-          <h1>Shard<span>keepers</span></h1>
-          <p class="tagline">Gather shards. Recruit heroes. Win over the realms.</p>
+  <body class="hg-table-bg">
+    <!-- Title: the main menu -->
+    <section id="screen-title" class="hg-title">
+      <div class="hg-title-words">
+        <div>
+          <h1 class="hg-logo">Shard<em>keepers</em></h1>
+          <p class="hg-tagline">Gather shards · Recruit heroes · Win realms</p>
         </div>
+        <nav class="hg-menu" aria-label="Main menu">
+          <button id="btn-continue" class="hg-btn hg-btn--primary hg-btn--lg hidden" data-hg-icon="play">
+            <span class="hg-btn-text"><span>Continue</span><span id="continue-desc" class="hg-btn-sub"></span></span>
+          </button>
+          <button id="btn-new" class="hg-btn hg-btn--lg" data-hg-icon="plus">New game</button>
+          <button id="btn-how" class="hg-btn hg-btn--ghost" data-hg-icon="book">How to play</button>
+          <button id="btn-title-settings" class="hg-btn hg-btn--ghost" data-hg-icon="settings">Settings</button>
+        </nav>
+        <p id="record" class="hg-records"></p>
+      </div>
+      <div class="hg-title-art" aria-hidden="true">
+        <div class="hero-art">
+          <div class="hero-card h1"><span>≈</span></div>
+          <div class="hero-card h2"><span>✶</span></div>
+          <div class="hero-card h3"><span>▲</span></div>
+          <div class="hero-gem g1"></div>
+          <div class="hero-gem g2"></div>
+          <div class="hero-gem g3"></div>
+        </div>
+      </div>
+    </section>
 
-        <div class="setup-panel">
-          <div id="continue-box" class="continue-box hidden">
-            <div>
-              <strong>Game in progress</strong>
-              <span id="continue-desc" class="muted"></span>
+    <!-- Setup: who plays -->
+    <section id="screen-setup" class="hg-setup hidden">
+      <div class="hg-setup-card" role="form" aria-labelledby="setup-title">
+        <div class="hg-setup-head">
+          <button id="btn-setup-back" class="hg-icon-btn" title="Back to the main menu" aria-label="Back" data-hg-icon="back"></button>
+          <h2 id="setup-title">New game</h2>
+        </div>
+        <div class="hg-setup-body">
+          <div class="hg-field hg-field--wide">
+            <span class="hg-label" id="label-players">Players</span>
+            <div class="hg-seg hg-seg--inline" id="player-count" role="radiogroup" aria-labelledby="label-players">
+              <button data-n="2" class="on" role="radio" aria-checked="true">2 players</button>
+              <button data-n="3" role="radio" aria-checked="false">3 players</button>
+              <button data-n="4" role="radio" aria-checked="false">4 players</button>
             </div>
-            <button id="btn-continue" class="btn primary">Continue</button>
           </div>
-
-          <div class="setup-row">
-            <span class="setup-label">Players</span>
-            <div class="seg" id="player-count" role="radiogroup" aria-label="Number of players">
-              <button data-n="2" class="on" role="radio" aria-checked="true">2</button>
-              <button data-n="3" role="radio" aria-checked="false">3</button>
-              <button data-n="4" role="radio" aria-checked="false">4</button>
-            </div>
+          <div class="hg-field hg-field--wide">
+            <span class="hg-label">Seats</span>
+            <div id="seats" class="hg-seats"></div>
           </div>
-          <div id="seats" class="seats"></div>
-          <div class="setup-row">
-            <span class="setup-label">First turn</span>
-            <div class="seg" id="first-player" role="radiogroup" aria-label="Who goes first">
+          <div class="hg-field hg-field--wide">
+            <span class="hg-label" id="label-first">First turn</span>
+            <div class="hg-seg hg-seg--inline" id="first-player" role="radiogroup" aria-labelledby="label-first">
               <button data-first="random" class="on" role="radio" aria-checked="true">Random</button>
               <button data-first="0" role="radio" aria-checked="false">Player 1</button>
             </div>
           </div>
-          <div class="setup-actions">
-            <button id="btn-start" class="btn primary big">Start the Game</button>
-            <button id="btn-how" class="btn ghost">How to play</button>
-          </div>
-          <p id="record" class="record muted"></p>
         </div>
-      </section>
-
-      <!-- The game -->
-      <section id="screen-game" class="screen hidden">
-        <div class="table">
-          <div class="market" aria-label="Recruits for hire">
-            <div id="honors" class="honors"></div>
-            <div id="rows" class="rows"></div>
-          </div>
-
-          <div id="me" class="me" aria-label="Your play area"></div>
-
-          <aside class="side">
-            <div id="opponents" class="opponents" aria-label="Other players"></div>
-            <div class="bank-wrap">
-              <div class="panel-title">The Vault <span class="muted" id="bank-note"></span></div>
-              <div id="bank" class="bank" role="group" aria-label="Shards in the vault"></div>
-            </div>
-            <div id="action" class="action" aria-live="polite"></div>
-          </aside>
+        <div class="hg-setup-foot">
+          <span id="setup-summary" class="hg-setup-summary"></span>
+          <button id="btn-start" class="hg-btn hg-btn--primary hg-btn--lg">Start the game</button>
         </div>
-      </section>
-    </main>
-
-    <aside id="log" class="log" aria-label="Game log">
-      <div class="log-head">
-        <strong>Game log</strong>
-        <button id="btn-log-close" class="icon-btn" aria-label="Close the log">✕</button>
       </div>
-      <ol id="log-list" class="log-list"></ol>
+    </section>
+
+    <!-- The game -->
+    <section id="screen-game" class="hg-game hidden">
+      <header class="hg-topbar">
+        <div class="hg-topbar-start">
+          <button id="btn-menu" class="hg-icon-btn" title="Menu (Esc)" aria-label="Menu" data-hg-icon="menu"></button>
+          <div class="hg-brand" title="Shardkeepers">
+            <span class="hg-brand-mark" aria-hidden="true">◆</span>
+            <span class="hg-brand-name">Shard<em>keepers</em></span>
+          </div>
+        </div>
+        <div class="hg-topbar-status" role="status">
+          <span id="topbar-status"></span>
+          <span id="final-flag" class="hg-topbar-flag hidden"></span>
+        </div>
+        <div class="hg-topbar-end">
+          <button id="btn-undo" class="hg-icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" data-hg-icon="undo"></button>
+          <button id="btn-redo" class="hg-icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo" data-hg-icon="redo"></button>
+          <button id="btn-hint" class="hg-icon-btn" title="Suggest a move (H)" aria-label="Suggest a move" data-hg-icon="hint"></button>
+          <span class="hg-topbar-sep" aria-hidden="true"></span>
+          <button id="btn-sound" class="hg-icon-btn hg-phone-hide" title="Sound on or off (M)" aria-label="Sound" aria-pressed="true" data-hg-icon="sound-on"></button>
+          <button id="btn-log" class="hg-icon-btn hg-phone-hide" title="Game log (L)" aria-label="Game log" data-hg-icon="log"></button>
+          <button id="btn-rules" class="hg-icon-btn hg-phone-hide" title="How to play (?)" aria-label="How to play" data-hg-icon="help"></button>
+          <button id="btn-settings" class="hg-icon-btn" title="Settings" aria-label="Settings" data-hg-icon="settings"></button>
+        </div>
+      </header>
+
+      <main class="table">
+        <div class="market" aria-label="Recruits for hire">
+          <div id="honors" class="honors"></div>
+          <div id="rows" class="rows"></div>
+        </div>
+
+        <div id="me" class="me" aria-label="Your play area"></div>
+
+        <aside class="side">
+          <div id="opponents" class="opponents" aria-label="Other players"></div>
+          <div class="bank-wrap">
+            <div class="hg-panel-title">The Vault <span class="hg-muted" id="bank-note"></span></div>
+            <div id="bank" class="bank" role="group" aria-label="Shards in the vault"></div>
+          </div>
+          <div id="action" class="action" aria-live="polite"></div>
+        </aside>
+      </main>
+    </section>
+
+    <aside id="log" class="hg-drawer" aria-label="Game log">
+      <div class="hg-drawer-head">
+        <h2>Game log</h2>
+        <button id="btn-log-close" class="hg-icon-btn" aria-label="Close the log" data-hg-icon="close"></button>
+      </div>
+      <div class="hg-drawer-body"><ol id="log-list" class="hg-log log-list"></ol></div>
     </aside>
 
-    <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div id="modal-card" class="modal-card"></div>
+    <div id="modal" class="hg-modal-layer hidden" role="dialog" aria-modal="true">
+      <div id="modal-card" class="hg-modal"></div>
     </div>
 
-    <div id="toasts" class="toasts" aria-live="polite"></div>
-    <div id="sr" class="sr-only" aria-live="assertive"></div>
+    <div id="toasts" class="hg-toasts" aria-live="polite"></div>
+    <div id="sr" class="hg-sr-only" aria-live="assertive"></div>
 
+    <script src="hg/hatch-games.js"></script>
     <script src="js/data.js"></script>
     <script src="js/engine.js"></script>
     <script src="js/ai.js"></script>
